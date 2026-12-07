@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>kWh-Ku — Sistem Monitoring Listrik</title>
+  <link rel="icon" type="image/svg+xml" href="assets/kwhku-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="assets/kwhku-logo.svg" as="image" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="style.css?v=relay-compact-v4" as="style">
+<link rel="stylesheet" href="style.css?v=relay-compact-v4">
+<style>.alarm-threshold-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:18px 24px}.alarm-threshold-grid .field{margin:0}@media(max-width:700px){.alarm-threshold-grid{grid-template-columns:1fr}}</style></head>
+<body>
+<div id="loginView" class="login-wrap">
+  <aside class="login-visual">
+    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
+    <div class="visual-copy">
+      <div class="eyebrow">Kontrol listrik, lebih mudah</div>
+      <h1>Pahami pemakaian listrikmu, setiap saat.</h1>
+      <p>Pantau konsumsi energi, daya listrik, dan estimasi tagihan bulanan pascabayar dalam satu dashboard yang praktis.</p>
+      <div class="energy-card"><small>Estimasi tagihan bulan ini</small><strong>Rp 186.450</strong><small>Contoh data pemakaian · diperbarui secara berkala</small><div class="mini-bars"><i style="height:32%"></i><i style="height:53%"></i><i style="height:41%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:73%"></i><i style="height:88%"></i></div></div>
+    </div>
+    <div class="visual-foot">© 2026 kWh-Ku · Sistem Monitoring Konsumsi Energi</div>
+  </aside>
+  <main class="login-panel"><div class="login-box">
+    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
+    <h2>Selamat datang!</h2><p class="sub">Masuk untuk melihat informasi penggunaan listrik Anda.</p>
+    <form id="loginForm">
+      <input type="hidden" id="role" value="customer">
+      <div class="field"><label for="username">Username / ID Pelanggan</label><input id="username" required placeholder="Contoh: PLG-001 atau admin"></div>
+      <div class="field"><label for="password">Kata sandi</label><div class="password-wrap"><input id="password" type="password" required placeholder="Masukkan kata sandi" autocomplete="current-password"><button type="button" id="togglePassword" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">👁</button></div></div>
+      <button class="primary login-submit" type="submit">Masuk ke Dashboard <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="demo-hint" id="demoHint"></div>
+  </div></main>
+</div>
+<div id="appView" class="app hidden">
+  <div id="syncOverlay" class="sync-overlay hidden" role="status" aria-live="polite"><div class="sync-card"><div class="sync-spinner" aria-hidden="true"></div><strong>Menyinkronkan data...</strong><span>Mohon tunggu, dashboard sedang mengambil data terbaru dari server.</span></div></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
+    <div class="nav-label">Menu utama</div>
+    <nav class="nav" id="nav">
+      <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+      <button data-page="calendar"><span class="ico">▣</span>Kalender Pemakaian</button>
+      <button data-page="history"><span class="ico">↗</span>Riwayat Penggunaan</button>
+      <button data-page="monitoring"><span class="ico">⌁</span>Monitoring Teknis</button>
+      <button data-page="controlRelay"><span class="ico">⏻</span>Kontrol Relay</button>
+      <button data-page="alarmSettings"><span class="ico">♢</span>Pengaturan Alarm</button><button data-page="powerRequest"><span class="ico">⚡</span>Pengajuan Penambahan Daya</button>
+      <button data-page="customers" class="admin-only hidden"><span class="ico">♙</span>Data Pelanggan</button>
+      
+    </nav>
+    <div class="sidebar-bottom"><div class="profile"><div class="avatar" id="avatar">P</div><div><b id="profileName">Pelanggan</b><small id="profileRole">User Pelanggan</small></div><button class="logout" id="logout" title="Keluar">↪</button></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button><div class="page-title"><h1 id="pageHeading">Dashboard</h1><p id="pageSub">Ringkasan penggunaan listrik Anda</p></div></div><div class="top-actions"><span class="live-pill"><i class="dot"></i> <span id="liveText">MENUNGGU SERVER</span></span><span class="date-label" id="todayLabel"></span></div></header>
+    <section id="page-dashboard" class="section active">
+      <div class="welcome"><div><h2 id="welcomeTitle">Halo, Pelanggan! 👋</h2><p id="welcomeSub">Berikut ringkasan konsumsi listrik Anda hari ini.</p></div><div class="welcome-icon">⚡</div></div>
+      <div class="stats">
+        <article class="stat"><div class="stat-head">Biaya bulan ini <span class="stat-icon">💳</span></div><strong id="costStat">Rp 0,00</strong><div class="foot positive">● Estimasi tagihan berjalan</div></article>
+        <article class="stat"><div class="stat-head">Energi terpakai <span class="stat-icon">⚡</span></div><strong id="kwhStat">0,00 kWh</strong><div class="foot">Bulan berjalan</div></article>
+        <article class="stat"><div class="stat-head">Daya saat ini <span class="stat-icon">◉</span></div><strong id="powerStat">0,0 W</strong><div class="foot positive">● Pemantauan real-time</div></article>
+        <article class="stat"><div class="stat-head" id="tokenStatLabel">Estimasi tagihan berjalan <span class="stat-icon">▤</span></div><strong id="tokenStat">0</strong><div class="foot warning">Tarif sesuai golongan pelanggan</div></article>
+      </div>
+      <div class="grid-two">
+        <div class="panel"><div class="panel-head"><div><h3>Grafik konsumsi energi</h3><p id="chartSubtitle">Pemakaian energi selama 7 hari terakhir</p></div><select id="chartMode" aria-label="Jenis grafik"><option value="daily">Pemakaian harian</option><option value="cumulative">Energi kumulatif</option></select></div><div class="chart" id="chart"></div><p id="chartSummary" class="chart-summary">Menyiapkan ringkasan data…</p><button class="text-btn" data-goto="history">Lihat riwayat ↗</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>Status penggunaan</h3><p>Informasi kondisi listrik saat ini</p></div><span class="badge" id="statusBadge">● Normal</span></div>
+          <div class="usage-status"><div class="status-icon">⚡</div><div class="status-copy"><b>Status meter</b><small id="meterNote">Meter terhubung</small></div><div class="status-value positive" id="meterStatus">Aktif<small>Online</small></div></div>
+          <div class="usage-status"><div class="status-icon">⌁</div><div class="status-copy"><b>Konsumsi hari ini</b><small>Akumulasi energi</small></div><div class="status-value" id="todayKwh">0,00 kWh<small>Hari ini</small></div></div>
+          <div class="usage-status"><div class="status-icon">◷</div><div class="status-copy"><b>Periode tagihan</b><small>Berdasarkan rata-rata pemakaian</small></div><div class="status-value warning" id="tokenDate">—<small>Perkiraan</small></div></div>
+          <div class="token-card"><div class="token-top"><span>🧾 Estimasi tagihan</span><span id="tokenPercent">0%</span></div><div class="token-number" id="tokenBalance">Rp 0,00</div><div class="progress"><span id="tokenProgress"></span></div><div class="token-note"><span>Biaya energi tercatat</span><span id="tokenUsed">Target biaya bulanan</span></div></div>
+        </div>
+      </div>
+      <div class="panel table-panel"><div class="panel-head"><div><h3 id="recentTitle">Riwayat penggunaan terbaru</h3><p>Ringkasan pemakaian dan estimasi biaya</p></div><button class="text-btn" data-goto="history">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Energi</th><th>Estimasi biaya</th><th>Status</th></tr></thead><tbody id="recentTable"></tbody></table></div></div>
+    </section>
+    <section id="page-calendar" class="section">
+      <div class="panel"><div class="panel-head"><div><h3>Kalender pemakaian listrik</h3><p>Pilih tanggal untuk melihat aktivitas konsumsi energi.</p></div><span class="badge">Data Google Sheets</span></div><div class="calendar-head"><button id="prevMonth">←</button><b id="monthTitle"></b><button id="nextMonth">→</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="day-detail" id="dayDetail">Ketuk tanggal untuk melihat pemakaian dan biaya harian.</div><p class="sub" style="font-size:12px;margin:18px 0 0">● Titik merah menandakan terdapat data penggunaan pada tanggal tersebut. Kalender menandai tanggal yang memiliki pembacaan tersimpan.</p></div>
+    </section>
+    <section id="page-history" class="section">
+      <div class="panel table-panel"><div class="panel-head"><div><h3>Riwayat penggunaan listrik</h3><p id="historySub">Pantau konsumsi energi dan biaya berdasarkan tanggal.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printHistory">🖨 Cetak rekap</button><button class="secondary" id="exportHistory">⇩ Ekspor CSV</button></div></div><div class="filter-row" style="padding:0 20px;margin-top:18px"><input id="historySearch" placeholder="Cari tanggal / pelanggan..." /><label class="date-filter">Dari <input id="historyStart" type="date" aria-label="Tanggal mulai" /></label><label class="date-filter">Sampai <input id="historyEnd" type="date" aria-label="Tanggal akhir" /></label><select id="historyFilter"><option value="all">Semua status</option><option value="normal">Normal</option><option value="high">Pemakaian tinggi</option></select></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th class="admin-col hidden">Pelanggan</th><th>Energi (kWh)</th><th>Biaya (Rp)</th><th>Status</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>
+      <div class="panel table-panel period-recap">
+        <div class="panel-head">
+          <div><h3>Rekap Konsumsi Energi</h3><p>Ringkasan energi dan estimasi biaya berdasarkan data harian yang tersedia.</p></div>
+          <select id="recapPeriod" aria-label="Pilih periode rekap"><option value="week">Mingguan</option><option value="month">Bulanan</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Periode</th><th>Energi (kWh)</th><th>Estimasi biaya (Rp)</th></tr></thead><tbody id="periodRecapTable"><tr><td colspan="3" class="empty">Memuat rekap...</td></tr></tbody></table></div>
+        <p class="period-note">Rekap dihitung dari data pemakaian harian yang tersedia; periode yang belum memiliki data lengkap dapat menampilkan nilai sementara.</p>
+      </div>
+    </section>
+    <section id="page-monitoring" class="section">
+      <div class="stats monitoring-stats">
+        <article class="stat"><div class="stat-head">Status perangkat</div><strong id="monStatus">—</strong><div class="foot" id="monLastSeen">Menunggu data</div></article>
+        <article class="stat"><div class="stat-head">Tegangan terbaru</div><strong id="monVoltage">0,0 V</strong><div class="foot">Pembacaan terakhir</div></article>
+        <article class="stat"><div class="stat-head">Arus terbaru</div><strong id="monCurrent">0,000 A</strong><div class="foot">Pembacaan terakhir</div></article>
+        <article class="stat"><div class="stat-head">Energi kumulatif</div><strong id="monEnergy">0,00 kWh</strong><div class="foot" id="monPower">Daya 0,0 W</div></article>
+        <article class="stat"><div class="stat-head">Power Factor</div><strong id="monPowerFactor">0,00</strong><div class="foot">Faktor daya (PF)</div></article>
+        <article class="stat"><div class="stat-head">Frekuensi</div><strong id="monFrequency">0,0 Hz</strong><div class="foot">Frekuensi listrik</div></article>
+        <article class="stat"><div class="stat-head">Suhu ruangan <span id="temperatureStatus" class="badge amber">MENUNGGU</span></div><strong id="temperatureLatest">— °C</strong><div class="foot" id="temperatureLastSeen">Menunggu data DHT11</div></article>
+        <article class="stat"><div class="stat-head">Kelembapan ruangan</div><strong id="humidityLatest">— %</strong><div class="foot" id="humidityLastSeen">Menunggu sensor DHT11</div></article>
+      </div>
+      <div class="panel table-panel">
+        <div class="panel-head"><div><h3>Riwayat pembacaan sensor</h3><p>Energi kumulatif, daya, tegangan, arus, timestamp, dan waktu diterima server.</p></div><button class="secondary" id="exportMonitoring">⇩ Ekspor CSV</button></div>
+        <div class="filter-row monitoring-filter" style="padding:0 20px"><label class="limit-filter">Tampilkan <select id="monitorLimit" aria-label="Jumlah pembacaan sensor"><option value="5" selected>5 baris</option><option value="20">20 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select></label><label class="date-filter">Dari <input id="monitorStart" type="date" aria-label="Tanggal mulai data sensor" /></label><label class="date-filter">Sampai <input id="monitorEnd" type="date" aria-label="Tanggal akhir data sensor" /></label></div><div id="dataQuality" class="data-quality" role="status"></div><div class="table-wrap"><table><thead><tr><th>Timestamp pembacaan</th><th>Waktu diterima</th><th>Perangkat</th><th>Energi kumulatif</th><th>Daya</th><th>Tegangan</th><th>Arus (A)</th><th>Frekuensi (Hz)</th><th>Power Factor</th></tr></thead><tbody id="monitorReadings"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div>
+      </div>
+      <div class="panel table-panel monitoring-panel">
+        <div class="panel-head"><div><h3>Riwayat suhu dan kelembapan ruangan</h3><p>Data dari sensor DHT11; tidak mengubah tabel pengukuran energi listrik.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Timestamp pembacaan</th><th>Waktu diterima</th><th>Perangkat</th><th>Suhu (°C)</th><th>Kelembapan (%)</th></tr></thead><tbody id="temperatureReadings"><tr><td colspan="5" class="empty">Menunggu data DHT11…</td></tr></tbody></table></div>
+      </div>
+      <div class="panel table-panel monitoring-panel">
+        <div class="panel-head"><div><h3>Riwayat koneksi</h3><p>Perubahan status yang tercatat oleh server.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>ID pelanggan</th><th>Perangkat</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="monitorConnections"><tr><td colspan="5" class="empty">Belum ada perubahan koneksi.</td></tr></tbody></table></div>
+      </div>
+      <div class="panel table-panel monitoring-panel">
+        <div class="panel-head"><div><h3>Log gangguan</h3><p>Gangguan dan pemulihan yang terdeteksi oleh server.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>ID pelanggan</th><th>Perangkat</th><th>Jenis</th><th>Tingkat</th><th>Detail</th><th>Pulih pada</th></tr></thead><tbody id="monitorIncidents"><tr><td colspan="7" class="empty">Belum ada gangguan tercatat.</td></tr></tbody></table></div>
+      </div>
+      <div class="panel table-panel monitoring-panel monitoring-relay-history-panel">
+        <div class="panel-head"><div><h3>Riwayat kontrol relay</h3><p>Lima kejadian terbaru, mencakup perintah website dan konfirmasi ESP32.</p></div><button class="secondary" id="refreshMonitoringRelayHistory" type="button">Muat ulang</button></div>
+        <div id="monitorRelayHistoryState" class="relay-history-state" role="status">Riwayat kontrol relay belum dimuat.</div>
+        <div class="table-wrap"><table class="monitoring-relay-history-table"><thead><tr><th>Waktu</th><th>Kejadian</th><th>Status</th><th>Sumber</th><th>Detail</th></tr></thead><tbody id="monitorRelayHistoryRows"><tr><td colspan="5" class="empty">Menunggu riwayat kontrol relay…</td></tr></tbody></table></div>
+      </div>
+      <p class="sub monitoring-note">Status Offline berarti tidak ada pembacaan baru selama lebih dari 3 menit. Penyebab spesifik seperti listrik padam atau Wi-Fi terputus tidak dapat dipastikan hanya dari ketiadaan data.</p>
+    </section>
+    <section id="page-controlRelay" class="section">
+ <div class="panel relay-control-page">
+  <div class="relay-control-heading"><div class="relay-control-title"><span class="relay-kicker">ENERGY CONTROL SYSTEM</span><h3>Kontrol Relay CH1</h3><p>Kontrol output ESP32 dan pantau keputusan proteksi secara langsung.</p></div><div class="relay-control-toolbar"><label id="relayPageCustomerWrap" class="relay-customer-picker admin-only hidden" for="relayPageCustomer"><span>Pelanggan perangkat</span><select id="relayPageCustomer" aria-label="Pilih pelanggan perangkat"></select></label><span id="relayPageModeBadge" class="badge">MENUNGGU</span></div></div>
+  <div class="relay-control-overview">
+   <article class="relay-control-stat"><small>STATUS RELAY</small><strong id="relayPageOutput">UNKNOWN</strong><span id="relayPageOutputNote">Menunggu laporan ESP32</span></article>
+   <article class="relay-control-stat"><small>MODE OPERASI</small><strong id="relayPageMode">—</strong><div class="relay-mode-switch"><button type="button" data-control-mode="AUTO">AUTO</button><button type="button" data-control-mode="MANUAL">MANUAL</button></div></article>
+   <article class="relay-control-stat"><small>STATUS ESP32</small><strong id="relayPageDevice">UNKNOWN</strong><span id="relayPageLastSeen">Belum ada heartbeat</span></article>
+  </div>
+  <div class="relay-control-section"><div class="relay-control-section-title"><h4>Kontrol manual</h4><span id="relayPageManualHint">Pilih mode MANUAL untuk mengaktifkan tombol.</span></div>
+   <div class="relay-control-buttons"><button id="relayPageOn" class="relay-control-button is-on" type="button" disabled><b>⏻ ON</b><span>Aktifkan relay</span></button><button id="relayPageOff" class="relay-control-button is-off" type="button" disabled><b>⏻ OFF</b><span>Matikan relay</span></button></div>
+  </div>
+  <div class="relay-interlock"><div class="relay-control-section-title"><h4>Kondisi interlock dan keputusan ESP32</h4><span id="relayPageDecision" class="relay-decision-chip">UNKNOWN</span></div><p id="relayPageReason">Menunggu evaluasi sensor ESP32.</p>
+   <div class="relay-interlock-grid"><div><small>Keputusan sistem</small><strong id="relayPageDecisionValue">UNKNOWN</strong></div><div><small>Alasan / status</small><strong id="relayPageReasonShort">—</strong></div><div><small>Perintah terakhir</small><strong id="relayPageDesired">—</strong></div><div><small>Update terakhir</small><strong id="relayPageUpdated">—</strong></div></div>
+  </div>
+  <div class="relay-control-footer"><label class="relay-control-enable"><input id="relayPageEnabled" type="checkbox"><span>Aktifkan kendali relay</span></label><button id="relayPageSave" class="primary" type="button">Simpan konfigurasi</button><button id="relayPageRefresh" class="secondary" type="button">Muat ulang status</button><span id="relayPageStatus" role="status">Konfigurasi belum dimuat.</span></div>
+ </div>
+ 
+</section>
+    <section id="page-alarmSettings" class="section">
+      
+      <div class="panel"><div class="panel-head"><div><h3>Konfigurasi alarm dan pengingat</h3><p>Atur ambang batas dan aktif/nonaktifkan notifikasi alarm sesuai kebutuhan.</p></div><span class="badge">Server</span></div><form id="alarmConfigForm" class="alarm-config-form"><div class="alarm-switch-grid">
+<div class="alarm-switch-card"><div><strong>Aktifkan sistem alarm</strong><small>ON: evaluasi ambang dan kirim peringatan Telegram. OFF: hentikan seluruh notifikasi alarm.</small></div><label class="toggle-switch" for="alarmEnabled"><input id="alarmEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
+<div class="alarm-switch-card"><div><strong>Deteksi ESP32 Offline</strong><small>ON: kirim peringatan saat perangkat tidak mengirim data lebih dari 3 menit, dan notifikasi pemulihan saat tersambung kembali.</small></div><label class="toggle-switch" for="alarmDeviceOfflineEnabled"><input id="alarmDeviceOfflineEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
+<div class="alarm-switch-card"><div><strong>Aktifkan pengingat berkala</strong><small>Kirim pengingat ulang selama kondisi masih abnormal.</small></div><label class="toggle-switch" for="alarmReminderEnabled"><input id="alarmReminderEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
+</div><input id="alarmBuzzerEnabled" type="checkbox" hidden><div class="field admin-only hidden"><label for="alarmCustomer">Pelanggan</label><select id="alarmCustomer"></select></div><div class="alarm-threshold-grid"><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinVoltage">Tegangan minimum (V)</label><label class="mini-toggle" title="Aktif/nonaktifkan Tegangan minimum (V)"><input id="alarmVoltageMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinVoltage" type="number" min="0" max="300" step="0.1" value="198" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxVoltage">Tegangan maksimum (V)</label><label class="mini-toggle" title="Aktif/nonaktifkan Tegangan maksimum (V)"><input id="alarmVoltageMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxVoltage" type="number" min="0" max="300" step="0.1" value="231" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxCurrent">Arus maksimum (A)</label><label class="mini-toggle" title="Aktif/nonaktifkan Arus maksimum (A)"><input id="alarmCurrentMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxCurrent" type="number" min="0.001" max="1000" step="0.01" value="4" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxPower">Daya maksimum (W)</label><label class="mini-toggle" title="Aktif/nonaktifkan Daya maksimum (W)"><input id="alarmPowerMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxPower" type="number" min="0" max="10000000" step="1" value="800" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinFrequency">Frekuensi minimum (Hz)</label><label class="mini-toggle" title="Aktif/nonaktifkan Frekuensi minimum (Hz)"><input id="alarmFrequencyMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinFrequency" type="number" min="0" max="1000" step="0.1" value="49.5" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxFrequency">Frekuensi maksimum (Hz)</label><label class="mini-toggle" title="Aktif/nonaktifkan Frekuensi maksimum (Hz)"><input id="alarmFrequencyMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxFrequency" type="number" min="0" max="1000" step="0.1" value="50.5" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinPowerFactor">Power factor minimum</label><label class="mini-toggle" title="Aktif/nonaktifkan Power factor minimum"><input id="alarmPowerFactorMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinPowerFactor" type="number" min="0" max="1" step="0.01" value="0.85" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxTemperature">Suhu maksimum (°C)</label><label class="mini-toggle" title="Aktif/nonaktifkan Suhu maksimum (°C)"><input id="alarmTemperatureMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxTemperature" type="number" min="0" max="50" step="0.1" value="30" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinHumidity">Kelembapan minimum (%)</label><label class="mini-toggle" title="Aktif/nonaktifkan Kelembapan minimum (%)"><input id="alarmHumidityMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinHumidity" type="number" min="0" max="100" step="1" value="40" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxHumidity">Kelembapan maksimum (%)</label><label class="mini-toggle" title="Aktif/nonaktifkan Kelembapan maksimum (%)"><input id="alarmHumidityMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxHumidity" type="number" min="0" max="100" step="1" value="70" required></div></div></div><div class="field"><label for="alarmReminderInterval">Interval pengingat (menit)</label><input id="alarmReminderInterval" type="number" min="5" max="1440" step="5" value="30" required></div><div class="alarm-config-actions"><button class="primary" id="saveAlarmConfig" type="submit">Simpan konfigurasi</button><span id="alarmConfigStatus" class="sub">Memuat…</span></div></form></div></section><section id="page-powerRequest" class="section">
+      <div class="grid-two">
+        <div class="panel"><div class="panel-head"><div><h3>Pengajuan penambahan daya</h3><p>Pilih daya baru dan tuliskan alasan pengajuan.</p></div></div>
+          <form id="powerRequestForm"><div class="field"><label for="requestedPowerVa">Daya yang diajukan</label><select id="requestedPowerVa" required><option value="900">900 VA</option><option value="1300">1.300 VA</option><option value="2200">2.200 VA</option><option value="3500">3.500 VA</option><option value="5500">5.500 VA</option><option value="6600">6.600 VA</option><option value="7700">7.700 VA</option><option value="10600">10.600 VA</option></select></div>
+          <div class="field"><label for="powerRequestReason">Alasan pengajuan</label><textarea id="powerRequestReason" rows="3" maxlength="500" placeholder="Contoh: penambahan peralatan listrik" required></textarea></div><button class="primary" type="submit">Kirim pengajuan</button></form>
+        </div>
+        <div class="panel power-info-panel"><h3>Informasi</h3><p class="sub">Pengajuan perlu disetujui Admin terlebih dahulu. Setelah disetujui, daya dan tarif pelanggan akan diperbarui sesuai golongan yang ditetapkan sistem.</p><div class="power-info-actions"><button class="secondary customer-only" id="resetCalculationPeriod">Reset periode perhitungan</button><button class="secondary customer-only" id="resetMyData">Reset riwayat data saya</button></div></div>
+      </div>
+      <div class="panel table-panel"><div class="panel-head"><div><h3>Riwayat pengajuan</h3><p>Admin dapat menyetujui atau menolak pengajuan pelanggan.</p></div></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Daya saat ini</th><th>Daya diajukan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="powerRequestTable"><tr><td colspan="7" class="empty">Memuat pengajuan…</td></tr></tbody></table></div></div>
+    </section>
+    <section id="page-customers" class="section">
+      <div class="panel table-panel"><div class="panel-head"><div><h3>Daftar pelanggan</h3><p>Kelola pelanggan dan pantau ringkasan penggunaan mereka.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printCustomers">🖨 Cetak rekap</button><button class="primary" id="addCustomer">＋ Tambah pelanggan</button></div></div><div class="filter-row" style="padding:0 20px;margin-top:18px"><input id="customerSearch" placeholder="Cari nama / ID pelanggan..." /></div><div class="table-wrap"><table><thead><tr><th>ID pelanggan</th><th>Nama pelanggan</th><th>Daya</th><th>Penggunaan bulan ini</th><th>Biaya berjalan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="customerTable"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+<div id="printArea"></div><div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script src="config.js?v=connection-fix-v2"></script>
+<script src="demo.js?v=relay-control-v3"></script>
+<script src="app.js?v=units-truncation-2dp-v1"></script>
+</body>
+</html>
