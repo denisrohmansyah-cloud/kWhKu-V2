@@ -1,169 +1,3104 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>kWh-Ku — Sistem Monitoring Listrik</title>
-  <link rel="icon" type="image/svg+xml" href="assets/kwhku-logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="assets/kwhku-logo.svg" as="image" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" href="style.css?v=relay-compact-v4" as="style">
-<link rel="stylesheet" href="style.css?v=relay-compact-v4">
-<style>.alarm-threshold-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:18px 24px}.alarm-threshold-grid .field{margin:0}@media(max-width:700px){.alarm-threshold-grid{grid-template-columns:1fr}}</style></head>
-<body>
-<div id="loginView" class="login-wrap">
-  <aside class="login-visual">
-    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
-    <div class="visual-copy">
-      <div class="eyebrow">Kontrol listrik, lebih mudah</div>
-      <h1>Pahami pemakaian listrikmu, setiap saat.</h1>
-      <p>Pantau konsumsi energi, daya listrik, dan estimasi tagihan bulanan pascabayar dalam satu dashboard yang praktis.</p>
-      <div class="energy-card"><small>Estimasi tagihan bulan ini</small><strong>Rp 186.450</strong><small>Contoh data pemakaian · diperbarui secara berkala</small><div class="mini-bars"><i style="height:32%"></i><i style="height:53%"></i><i style="height:41%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:73%"></i><i style="height:88%"></i></div></div>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kWh-Ku — Portal Login & Sistem Monitoring Energi Listrik Smart IoT</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Interactive Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            tealDark: '#0C4A59',
+            tealDeep: '#083743',
+            iceBg: '#EBF4F6',
+            cyanAccent: '#2596B8',
+            cyanHover: '#1D7E9C',
+            goldActive: '#FACC15',
+            goldSoft: '#FEF9C3',
+          },
+          boxShadow: {
+            card: '0 4px 14px rgba(12, 74, 89, 0.055)',
+            cardHover: '0 8px 20px rgba(12, 74, 89, 0.09)',
+            loginCard: '0 24px 60px -15px rgba(8, 55, 67, 0.22)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #EBF4F6;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2EEF1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9CC3CE;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2596B8;
+    }
+
+    /* Sidebar & Login Showcase Teal Gradient */
+    .sidebar-container {
+      background: linear-gradient(180deg, #0D4F5F 0%, #093B47 75%, #072F39 100%);
+    }
+
+    /* Subtle Geometric Background Pattern for Login */
+    .login-bg-pattern {
+      background-color: #EBF4F6;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(37, 150, 184, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(250, 204, 21, 0.16) 0%, transparent 40%),
+        linear-gradient(to right, rgba(12, 74, 89, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(12, 74, 89, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* Active Sidebar Pill */
+    .nav-item-active {
+      background: linear-gradient(90deg, #FACC15 0%, #FDE047 100%);
+      color: #0F172A !important;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.28);
+    }
+
+    /* Power Button Glow */
+    .power-btn-on {
+      background: radial-gradient(circle at 30% 30%, #FDE047, #FACC15 65%, #EAB308 100%);
+      box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.22), 0 10px 24px rgba(234, 179, 8, 0.4);
+    }
+    .power-btn-off {
+      background: linear-gradient(145deg, #E2E8F0, #CBD5E1);
+      box-shadow: 0 0 0 8px rgba(203, 213, 225, 0.35), 0 6px 14px rgba(100, 116, 139, 0.2);
+    }
+
+    /* Smooth Fade Transition */
+    .page-section, .view-transition {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      main {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#EBF4F6] text-slate-800 antialiased">
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 0: UNIFIED LOGIN PAGE (PELANGGAN & ADMIN)                          -->
+  <!-- ======================================================================= -->
+  <div id="loginView" class="login-bg-pattern min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 view-transition">
+    <div class="w-full max-w-[1060px] bg-white rounded-[28px] border border-[#CBE3EA] shadow-loginCard overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- LEFT SHOWCASE PANEL (DEEP TEAL + SIGNATURE YELLOW/CYAN WAVES) -->
+      <div class="lg:col-span-6 sidebar-container relative text-white p-7 sm:p-10 flex flex-col justify-between overflow-hidden select-none">
+        <!-- Decorative Bottom Waves (matching Dashboard Sidebar signature) -->
+        <svg class="absolute bottom-0 left-0 w-full h-44 pointer-events-none opacity-95" viewBox="0 0 500 180" fill="none" preserveAspectRatio="none">
+          <path d="M0 98 C130 84, 240 125, 365 180 L0 180 Z" fill="#FACC15" />
+          <path d="M180 180 C285 128, 395 115, 500 142 L500 180 Z" fill="#2299B9" opacity="0.88" />
+        </svg>
+
+        <!-- Subtle Glow Orbs -->
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-cyan-400/10 blur-2xl pointer-events-none"></div>
+
+        <!-- Top Brand Logo -->
+        <div class="relative z-10 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-yellow-400/15 border border-yellow-400/35 flex items-center justify-center shadow-inner">
+              <svg class="w-6 h-6 text-[#FACC15]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[26px] font-extrabold tracking-tight text-white leading-none block">kWh-Ku</span>
+              <span class="text-[11px] font-semibold text-teal-200/80 tracking-wide">Smart IoT Energy Monitoring</span>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-teal-100 backdrop-blur-xs">
+            v2.4 IoT Cloud
+          </span>
+        </div>
+
+        <!-- Center Smart Energy Illustration & Headline -->
+        <div class="relative z-10 my-8 lg:my-6">
+          <!-- Custom Smart House + Solar + Transmission Tower SVG -->
+          <div class="w-full max-w-[340px] mx-auto lg:mx-0 mb-6 animate-float">
+            <svg viewBox="0 0 360 145" class="w-full h-auto drop-shadow-md" fill="none">
+              <!-- Soft Sky Halo -->
+              <ellipse cx="180" cy="128" rx="165" ry="12" fill="#062730" opacity="0.5"/>
+              <!-- Sun / Energy Ring -->
+              <circle cx="118" cy="44" r="26" fill="#FACC15" opacity="0.22"/>
+              <circle cx="118" cy="44" r="16" fill="#FACC15" opacity="0.85"/>
+
+              <!-- Smart House / Building -->
+              <rect x="44" y="64" width="76" height="60" rx="6" fill="#EBF4F6" stroke="#7DD3FC" stroke-width="2"/>
+              <!-- Roof -->
+              <path d="M34 67L82 32L130 67H34Z" fill="#2596B8" stroke="#BAE6FD" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Solar Panel on Roof -->
+              <path d="M62 50L82 36L102 50H62Z" fill="#0C4A59" stroke="#FACC15" stroke-width="1.5"/>
+              <!-- Door & Glowing Windows -->
+              <rect x="58" y="88" width="18" height="36" rx="3" fill="#0C4A59"/>
+              <rect x="86" y="82" width="22" height="20" rx="3" fill="#FACC15"/>
+              <line x1="97" y1="82" x2="97" y2="102" stroke="#0C4A59" stroke-width="1.5"/>
+              <line x1="86" y1="92" x2="108" y2="92" stroke="#0C4A59" stroke-width="1.5"/>
+
+              <!-- IoT Signal Waves -->
+              <path d="M144 54 C154 44, 168 44, 178 54" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M150 62 C156 56, 166 56, 172 62" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Floating Telemetry Card Badge -->
+              <rect x="138" y="70" width="84" height="38" rx="8" fill="#083743" stroke="#38BDF8" stroke-width="1.5"/>
+              <circle cx="151" cy="83" r="4" fill="#22C55E"/>
+              <rect x="160" y="80" width="48" height="5" rx="2.5" fill="#E0F2FE"/>
+              <rect x="148" y="93" width="62" height="6" rx="3" fill="#FACC15"/>
+
+              <!-- High Voltage Transmission Tower -->
+              <g stroke="#BAE6FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M266 124L282 26L298 124"/>
+                <line x1="254" y1="46" x2="310" y2="46"/>
+                <line x1="260" y1="68" x2="304" y2="68"/>
+                <line x1="270" y1="88" x2="294" y2="88"/>
+                <line x1="268" y1="106" x2="296" y2="106"/>
+                <path d="M272 68L294 88M292 68L270 88"/>
+                <path d="M269 106L298 124M295 106L266 124"/>
+              </g>
+              <!-- Power Line -->
+              <path d="M130 67 Q195 82 254 46" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+
+          <h1 class="text-2xl sm:text-[28px] font-extrabold leading-tight tracking-tight text-white">
+            Kendali Penuh Energi Listrik dalam Satu Genggaman
+          </h1>
+          <p class="text-xs sm:text-sm text-teal-100/85 mt-2.5 leading-relaxed">
+            Pantau konsumsi kWh real-time, estimasi tagihan otomatis, kontrol relay jarak jauh, dan peringatan beban berlebih untuk semua kebutuhan properti Anda.
+          </p>
+
+          <!-- Universal Customer Category Pills -->
+          <div class="mt-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-yellow-300/95 mb-2.5">
+              Mendukung Semua Kategori Pelanggan:
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white backdrop-blur-xs">
+                <i data-lucide="door-open" class="w-3.5 h-3.5 text-[#FACC15]"></i> Kamar Kost
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white backdrop-blur-xs">
+                <i data-lucide="home" class="w-3.5 h-3.5 text-[#FACC15]"></i> Rumah Tangga
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white backdrop-blur-xs">
+                <i data-lucide="store" class="w-3.5 h-3.5 text-[#FACC15]"></i> UMKM & Bisnis
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white backdrop-blur-xs">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#FACC15]"></i> Gedung & Kampus
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Trust Footer -->
+        <div class="relative z-10 pt-4 flex items-center justify-between text-[11px] text-slate-900 font-bold">
+          <span class="bg-white/90 px-3 py-1 rounded-full shadow-2xs flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
+            Server IoT & PZEM-004T Aktif
+          </span>
+          <span class="text-white/90 drop-shadow-xs hidden sm:inline">Enkripsi Sesi Terlindungi</span>
+        </div>
+      </div>
+
+      <!-- RIGHT LOGIN FORM PANEL -->
+      <div class="lg:col-span-6 p-7 sm:p-10 lg:p-11 flex flex-col justify-center bg-white">
+        <div class="max-w-md w-full mx-auto">
+          <!-- Header -->
+          <div class="mb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF4F6] border border-[#CFE5EC] text-[#0C4A59] text-xs font-bold mb-3">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#2596B8]"></i>
+              <span>Portal Autentikasi Terpadu</span>
+            </div>
+            <h2 class="text-2xl sm:text-[26px] font-extrabold text-[#0F2937] tracking-tight">
+              Masuk ke Portal kWh-Ku
+            </h2>
+            <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5 leading-relaxed">
+              Masukkan <strong class="text-slate-700">ID-Pelanggan</strong> dan <strong class="text-slate-700">Password</strong> yang terdaftar pada perangkat meter pintar Anda.
+            </p>
+          </div>
+
+          <!-- Error Alert Box (Hidden by default) -->
+          <div id="loginErrorBox" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+            <span id="loginErrorText">ID-Pelanggan atau Password tidak sesuai. Silakan periksa kembali.</span>
+          </div>
+
+          <!-- Unified Login Form -->
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <!-- ID-Pelanggan Field -->
+            <div>
+              <label for="loginCustomerId" class="block text-xs font-bold text-slate-700 mb-1.5">
+                ID-Pelanggan
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i data-lucide="id-card" class="w-[18px] h-[18px]"></i>
+                </div>
+                <input
+                  id="loginCustomerId"
+                  type="text"
+                  required
+                  autocomplete="username"
+                  oninput="this.value = this.value.toUpperCase(); hideLoginError();"
+                  placeholder="Contoh: PLG-001"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl border border-[#CFE4EA] bg-[#F8FCFD] text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#2596B8] focus:ring-4 focus:ring-[#2596B8]/15 transition uppercase tracking-wide"
+                />
+              </div>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+              <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Password
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
+                </div>
+                <input
+                  id="loginPassword"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  oninput="hideLoginError()"
+                  placeholder="Masukkan password Anda"
+                  class="w-full pl-10 pr-11 py-3 rounded-xl border border-[#CFE4EA] bg-[#F8FCFD] text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#2596B8] focus:ring-4 focus:ring-[#2596B8]/15 transition"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility()"
+                  title="Tampilkan / Sembunyikan Password"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#0C4A59] transition"
+                >
+                  <i id="passwordEyeIcon" data-lucide="eye" class="w-[18px] h-[18px]"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="rememberMeCheckbox" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-[#2596B8] focus:ring-[#2596B8]" />
+                <span class="text-xs font-semibold text-slate-600">Ingat sesi saya</span>
+              </label>
+              <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-bold text-[#2596B8] hover:text-[#0C4A59] hover:underline transition">
+                Lupa password?
+              </button>
+            </div>
+
+            <!-- Primary Submit CTA -->
+            <button
+              id="loginSubmitBtn"
+              type="submit"
+              class="w-full py-3.5 px-5 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-cyan-700/20 flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <i id="loginBtnIcon" data-lucide="log-in" class="w-4 h-4"></i>
+              <span id="loginBtnText">Masuk Sekarang</span>
+            </button>
+          </form>
+
+          <!-- Quick Demo Credentials Helper (For testing all categories & separated Admin/Customer dashboards) -->
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                Akun Demo Cepat (Klik untuk isi otomatis)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Demo 1: Pelanggan Kost -->
+              <button type="button" onclick="fillDemoAccount('PLG-001', '123456')" class="text-left p-2.5 rounded-xl border border-[#DCECEF] bg-[#F6FBFD] hover:border-[#2596B8] hover:bg-[#EBF6F9] transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#0C4A59] group-hover:text-[#2596B8]">PLG-001</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Kamar Kost</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">Denis R. • 900 VA</p>
+              </button>
+
+              <!-- Demo 2: Pelanggan Rumah Tangga -->
+              <button type="button" onclick="fillDemoAccount('PLG-002', '123456')" class="text-left p-2.5 rounded-xl border border-[#DCECEF] bg-[#F6FBFD] hover:border-[#2596B8] hover:bg-[#EBF6F9] transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#0C4A59] group-hover:text-[#2596B8]">PLG-002</span>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Rumah Tangga</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">M. Abdul R. • 1.300 VA</p>
+              </button>
+
+              <!-- Demo 3: Pelanggan UMKM / Bisnis -->
+              <button type="button" onclick="fillDemoAccount('PLG-003', '123456')" class="text-left p-2.5 rounded-xl border border-[#DCECEF] bg-[#F6FBFD] hover:border-[#2596B8] hover:bg-[#EBF6F9] transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#0C4A59] group-hover:text-[#2596B8]">PLG-003</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">UMKM & Bisnis</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">Rizky P. • 2.200 VA</p>
+              </button>
+
+              <!-- Demo 4: Admin Sistem (Login dengan form yang sama!) -->
+              <button type="button" onclick="fillDemoAccount('ADM-001', 'admin123')" class="text-left p-2.5 rounded-xl border border-amber-300/80 bg-[#FEFCE8] hover:border-amber-500 hover:bg-[#FEF9C3] transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-900">ADM-001</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[#0C4A59] text-[#FACC15] text-[10px] font-extrabold">Admin Panel</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5 truncate">Administrator Sistem</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="visual-foot">© 2026 kWh-Ku · Sistem Monitoring Konsumsi Energi</div>
-  </aside>
-  <main class="login-panel"><div class="login-box">
-    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
-    <h2>Selamat datang!</h2><p class="sub">Masuk untuk melihat informasi penggunaan listrik Anda.</p>
-    <form id="loginForm">
-      <input type="hidden" id="role" value="customer">
-      <div class="field"><label for="username">Username / ID Pelanggan</label><input id="username" required placeholder="Contoh: PLG-001 atau admin"></div>
-      <div class="field"><label for="password">Kata sandi</label><div class="password-wrap"><input id="password" type="password" required placeholder="Masukkan kata sandi" autocomplete="current-password"><button type="button" id="togglePassword" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">👁</button></div></div>
-      <button class="primary login-submit" type="submit">Masuk ke Dashboard <span aria-hidden="true">→</span></button>
-    </form>
-    <div class="demo-hint" id="demoHint"></div>
-  </div></main>
-</div>
-<div id="appView" class="app hidden">
-  <div id="syncOverlay" class="sync-overlay hidden" role="status" aria-live="polite"><div class="sync-card"><div class="sync-spinner" aria-hidden="true"></div><strong>Menyinkronkan data...</strong><span>Mohon tunggu, dashboard sedang mengambil data terbaru dari server.</span></div></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand"><img class="brand-mark" src="assets/kwhku-logo.svg" alt="Logo kWh-Ku"><span>kWh<span>-Ku</span></span></div>
-    <div class="nav-label">Menu utama</div>
-    <nav class="nav" id="nav">
-      <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-      <button data-page="calendar"><span class="ico">▣</span>Kalender Pemakaian</button>
-      <button data-page="history"><span class="ico">↗</span>Riwayat Penggunaan</button>
-      <button data-page="monitoring"><span class="ico">⌁</span>Monitoring Teknis</button>
-      <button data-page="controlRelay"><span class="ico">⏻</span>Kontrol Relay</button>
-      <button data-page="alarmSettings"><span class="ico">♢</span>Pengaturan Alarm</button><button data-page="powerRequest"><span class="ico">⚡</span>Pengajuan Penambahan Daya</button>
-      <button data-page="customers" class="admin-only hidden"><span class="ico">♙</span>Data Pelanggan</button>
-      
-    </nav>
-    <div class="sidebar-bottom"><div class="profile"><div class="avatar" id="avatar">P</div><div><b id="profileName">Pelanggan</b><small id="profileRole">User Pelanggan</small></div><button class="logout" id="logout" title="Keluar">↪</button></div></div>
-  </aside>
-  <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button><div class="page-title"><h1 id="pageHeading">Dashboard</h1><p id="pageSub">Ringkasan penggunaan listrik Anda</p></div></div><div class="top-actions"><span class="live-pill"><i class="dot"></i> <span id="liveText">MENUNGGU SERVER</span></span><span class="date-label" id="todayLabel"></span></div></header>
-    <section id="page-dashboard" class="section active">
-      <div class="welcome"><div><h2 id="welcomeTitle">Halo, Pelanggan! 👋</h2><p id="welcomeSub">Berikut ringkasan konsumsi listrik Anda hari ini.</p></div><div class="welcome-icon">⚡</div></div>
-      <div class="stats">
-        <article class="stat"><div class="stat-head">Biaya bulan ini <span class="stat-icon">💳</span></div><strong id="costStat">Rp 0,00</strong><div class="foot positive">● Estimasi tagihan berjalan</div></article>
-        <article class="stat"><div class="stat-head">Energi terpakai <span class="stat-icon">⚡</span></div><strong id="kwhStat">0,00 kWh</strong><div class="foot">Bulan berjalan</div></article>
-        <article class="stat"><div class="stat-head">Daya saat ini <span class="stat-icon">◉</span></div><strong id="powerStat">0,0 W</strong><div class="foot positive">● Pemantauan real-time</div></article>
-        <article class="stat"><div class="stat-head" id="tokenStatLabel">Estimasi tagihan berjalan <span class="stat-icon">▤</span></div><strong id="tokenStat">0</strong><div class="foot warning">Tarif sesuai golongan pelanggan</div></article>
-      </div>
-      <div class="grid-two">
-        <div class="panel"><div class="panel-head"><div><h3>Grafik konsumsi energi</h3><p id="chartSubtitle">Pemakaian energi selama 7 hari terakhir</p></div><select id="chartMode" aria-label="Jenis grafik"><option value="daily">Pemakaian harian</option><option value="cumulative">Energi kumulatif</option></select></div><div class="chart" id="chart"></div><p id="chartSummary" class="chart-summary">Menyiapkan ringkasan data…</p><button class="text-btn" data-goto="history">Lihat riwayat ↗</button></div>
-        <div class="panel"><div class="panel-head"><div><h3>Status penggunaan</h3><p>Informasi kondisi listrik saat ini</p></div><span class="badge" id="statusBadge">● Normal</span></div>
-          <div class="usage-status"><div class="status-icon">⚡</div><div class="status-copy"><b>Status meter</b><small id="meterNote">Meter terhubung</small></div><div class="status-value positive" id="meterStatus">Aktif<small>Online</small></div></div>
-          <div class="usage-status"><div class="status-icon">⌁</div><div class="status-copy"><b>Konsumsi hari ini</b><small>Akumulasi energi</small></div><div class="status-value" id="todayKwh">0,00 kWh<small>Hari ini</small></div></div>
-          <div class="usage-status"><div class="status-icon">◷</div><div class="status-copy"><b>Periode tagihan</b><small>Berdasarkan rata-rata pemakaian</small></div><div class="status-value warning" id="tokenDate">—<small>Perkiraan</small></div></div>
-          <div class="token-card"><div class="token-top"><span>🧾 Estimasi tagihan</span><span id="tokenPercent">0%</span></div><div class="token-number" id="tokenBalance">Rp 0,00</div><div class="progress"><span id="tokenProgress"></span></div><div class="token-note"><span>Biaya energi tercatat</span><span id="tokenUsed">Target biaya bulanan</span></div></div>
-        </div>
-      </div>
-      <div class="panel table-panel"><div class="panel-head"><div><h3 id="recentTitle">Riwayat penggunaan terbaru</h3><p>Ringkasan pemakaian dan estimasi biaya</p></div><button class="text-btn" data-goto="history">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Energi</th><th>Estimasi biaya</th><th>Status</th></tr></thead><tbody id="recentTable"></tbody></table></div></div>
-    </section>
-    <section id="page-calendar" class="section">
-      <div class="panel"><div class="panel-head"><div><h3>Kalender pemakaian listrik</h3><p>Pilih tanggal untuk melihat aktivitas konsumsi energi.</p></div><span class="badge">Data Google Sheets</span></div><div class="calendar-head"><button id="prevMonth">←</button><b id="monthTitle"></b><button id="nextMonth">→</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="day-detail" id="dayDetail">Ketuk tanggal untuk melihat pemakaian dan biaya harian.</div><p class="sub" style="font-size:12px;margin:18px 0 0">● Titik merah menandakan terdapat data penggunaan pada tanggal tersebut. Kalender menandai tanggal yang memiliki pembacaan tersimpan.</p></div>
-    </section>
-    <section id="page-history" class="section">
-      <div class="panel table-panel"><div class="panel-head"><div><h3>Riwayat penggunaan listrik</h3><p id="historySub">Pantau konsumsi energi dan biaya berdasarkan tanggal.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printHistory">🖨 Cetak rekap</button><button class="secondary" id="exportHistory">⇩ Ekspor CSV</button></div></div><div class="filter-row" style="padding:0 20px;margin-top:18px"><input id="historySearch" placeholder="Cari tanggal / pelanggan..." /><label class="date-filter">Dari <input id="historyStart" type="date" aria-label="Tanggal mulai" /></label><label class="date-filter">Sampai <input id="historyEnd" type="date" aria-label="Tanggal akhir" /></label><select id="historyFilter"><option value="all">Semua status</option><option value="normal">Normal</option><option value="high">Pemakaian tinggi</option></select></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th class="admin-col hidden">Pelanggan</th><th>Energi (kWh)</th><th>Biaya (Rp)</th><th>Status</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>
-      <div class="panel table-panel period-recap">
-        <div class="panel-head">
-          <div><h3>Rekap Konsumsi Energi</h3><p>Ringkasan energi dan estimasi biaya berdasarkan data harian yang tersedia.</p></div>
-          <select id="recapPeriod" aria-label="Pilih periode rekap"><option value="week">Mingguan</option><option value="month">Bulanan</option></select>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Periode</th><th>Energi (kWh)</th><th>Estimasi biaya (Rp)</th></tr></thead><tbody id="periodRecapTable"><tr><td colspan="3" class="empty">Memuat rekap...</td></tr></tbody></table></div>
-        <p class="period-note">Rekap dihitung dari data pemakaian harian yang tersedia; periode yang belum memiliki data lengkap dapat menampilkan nilai sementara.</p>
-      </div>
-    </section>
-    <section id="page-monitoring" class="section">
-      <div class="stats monitoring-stats">
-        <article class="stat"><div class="stat-head">Status perangkat</div><strong id="monStatus">—</strong><div class="foot" id="monLastSeen">Menunggu data</div></article>
-        <article class="stat"><div class="stat-head">Tegangan terbaru</div><strong id="monVoltage">0,0 V</strong><div class="foot">Pembacaan terakhir</div></article>
-        <article class="stat"><div class="stat-head">Arus terbaru</div><strong id="monCurrent">0,000 A</strong><div class="foot">Pembacaan terakhir</div></article>
-        <article class="stat"><div class="stat-head">Energi kumulatif</div><strong id="monEnergy">0,00 kWh</strong><div class="foot" id="monPower">Daya 0,0 W</div></article>
-        <article class="stat"><div class="stat-head">Power Factor</div><strong id="monPowerFactor">0,00</strong><div class="foot">Faktor daya (PF)</div></article>
-        <article class="stat"><div class="stat-head">Frekuensi</div><strong id="monFrequency">0,0 Hz</strong><div class="foot">Frekuensi listrik</div></article>
-        <article class="stat"><div class="stat-head">Suhu ruangan <span id="temperatureStatus" class="badge amber">MENUNGGU</span></div><strong id="temperatureLatest">— °C</strong><div class="foot" id="temperatureLastSeen">Menunggu data DHT11</div></article>
-        <article class="stat"><div class="stat-head">Kelembapan ruangan</div><strong id="humidityLatest">— %</strong><div class="foot" id="humidityLastSeen">Menunggu sensor DHT11</div></article>
-      </div>
-      <div class="panel table-panel">
-        <div class="panel-head"><div><h3>Riwayat pembacaan sensor</h3><p>Energi kumulatif, daya, tegangan, arus, timestamp, dan waktu diterima server.</p></div><button class="secondary" id="exportMonitoring">⇩ Ekspor CSV</button></div>
-        <div class="filter-row monitoring-filter" style="padding:0 20px"><label class="limit-filter">Tampilkan <select id="monitorLimit" aria-label="Jumlah pembacaan sensor"><option value="5" selected>5 baris</option><option value="20">20 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select></label><label class="date-filter">Dari <input id="monitorStart" type="date" aria-label="Tanggal mulai data sensor" /></label><label class="date-filter">Sampai <input id="monitorEnd" type="date" aria-label="Tanggal akhir data sensor" /></label></div><div id="dataQuality" class="data-quality" role="status"></div><div class="table-wrap"><table><thead><tr><th>Timestamp pembacaan</th><th>Waktu diterima</th><th>Perangkat</th><th>Energi kumulatif</th><th>Daya</th><th>Tegangan</th><th>Arus (A)</th><th>Frekuensi (Hz)</th><th>Power Factor</th></tr></thead><tbody id="monitorReadings"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div>
-      </div>
-      <div class="panel table-panel monitoring-panel">
-        <div class="panel-head"><div><h3>Riwayat suhu dan kelembapan ruangan</h3><p>Data dari sensor DHT11; tidak mengubah tabel pengukuran energi listrik.</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Timestamp pembacaan</th><th>Waktu diterima</th><th>Perangkat</th><th>Suhu (°C)</th><th>Kelembapan (%)</th></tr></thead><tbody id="temperatureReadings"><tr><td colspan="5" class="empty">Menunggu data DHT11…</td></tr></tbody></table></div>
-      </div>
-      <div class="panel table-panel monitoring-panel">
-        <div class="panel-head"><div><h3>Riwayat koneksi</h3><p>Perubahan status yang tercatat oleh server.</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>ID pelanggan</th><th>Perangkat</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="monitorConnections"><tr><td colspan="5" class="empty">Belum ada perubahan koneksi.</td></tr></tbody></table></div>
-      </div>
-      <div class="panel table-panel monitoring-panel">
-        <div class="panel-head"><div><h3>Log gangguan</h3><p>Gangguan dan pemulihan yang terdeteksi oleh server.</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>ID pelanggan</th><th>Perangkat</th><th>Jenis</th><th>Tingkat</th><th>Detail</th><th>Pulih pada</th></tr></thead><tbody id="monitorIncidents"><tr><td colspan="7" class="empty">Belum ada gangguan tercatat.</td></tr></tbody></table></div>
-      </div>
-      <div class="panel table-panel monitoring-panel monitoring-relay-history-panel">
-        <div class="panel-head"><div><h3>Riwayat kontrol relay</h3><p>Lima kejadian terbaru, mencakup perintah website dan konfirmasi ESP32.</p></div><button class="secondary" id="refreshMonitoringRelayHistory" type="button">Muat ulang</button></div>
-        <div id="monitorRelayHistoryState" class="relay-history-state" role="status">Riwayat kontrol relay belum dimuat.</div>
-        <div class="table-wrap"><table class="monitoring-relay-history-table"><thead><tr><th>Waktu</th><th>Kejadian</th><th>Status</th><th>Sumber</th><th>Detail</th></tr></thead><tbody id="monitorRelayHistoryRows"><tr><td colspan="5" class="empty">Menunggu riwayat kontrol relay…</td></tr></tbody></table></div>
-      </div>
-      <p class="sub monitoring-note">Status Offline berarti tidak ada pembacaan baru selama lebih dari 3 menit. Penyebab spesifik seperti listrik padam atau Wi-Fi terputus tidak dapat dipastikan hanya dari ketiadaan data.</p>
-    </section>
-    <section id="page-controlRelay" class="section">
- <div class="panel relay-control-page">
-  <div class="relay-control-heading"><div class="relay-control-title"><span class="relay-kicker">ENERGY CONTROL SYSTEM</span><h3>Kontrol Relay CH1</h3><p>Kontrol output ESP32 dan pantau keputusan proteksi secara langsung.</p></div><div class="relay-control-toolbar"><label id="relayPageCustomerWrap" class="relay-customer-picker admin-only hidden" for="relayPageCustomer"><span>Pelanggan perangkat</span><select id="relayPageCustomer" aria-label="Pilih pelanggan perangkat"></select></label><span id="relayPageModeBadge" class="badge">MENUNGGU</span></div></div>
-  <div class="relay-control-overview">
-   <article class="relay-control-stat"><small>STATUS RELAY</small><strong id="relayPageOutput">UNKNOWN</strong><span id="relayPageOutputNote">Menunggu laporan ESP32</span></article>
-   <article class="relay-control-stat"><small>MODE OPERASI</small><strong id="relayPageMode">—</strong><div class="relay-mode-switch"><button type="button" data-control-mode="AUTO">AUTO</button><button type="button" data-control-mode="MANUAL">MANUAL</button></div></article>
-   <article class="relay-control-stat"><small>STATUS ESP32</small><strong id="relayPageDevice">UNKNOWN</strong><span id="relayPageLastSeen">Belum ada heartbeat</span></article>
   </div>
-  <div class="relay-control-section"><div class="relay-control-section-title"><h4>Kontrol manual</h4><span id="relayPageManualHint">Pilih mode MANUAL untuk mengaktifkan tombol.</span></div>
-   <div class="relay-control-buttons"><button id="relayPageOn" class="relay-control-button is-on" type="button" disabled><b>⏻ ON</b><span>Aktifkan relay</span></button><button id="relayPageOff" class="relay-control-button is-off" type="button" disabled><b>⏻ OFF</b><span>Matikan relay</span></button></div>
-  </div>
-  <div class="relay-interlock"><div class="relay-control-section-title"><h4>Kondisi interlock dan keputusan ESP32</h4><span id="relayPageDecision" class="relay-decision-chip">UNKNOWN</span></div><p id="relayPageReason">Menunggu evaluasi sensor ESP32.</p>
-   <div class="relay-interlock-grid"><div><small>Keputusan sistem</small><strong id="relayPageDecisionValue">UNKNOWN</strong></div><div><small>Alasan / status</small><strong id="relayPageReasonShort">—</strong></div><div><small>Perintah terakhir</small><strong id="relayPageDesired">—</strong></div><div><small>Update terakhir</small><strong id="relayPageUpdated">—</strong></div></div>
-  </div>
-  <div class="relay-control-footer"><label class="relay-control-enable"><input id="relayPageEnabled" type="checkbox"><span>Aktifkan kendali relay</span></label><button id="relayPageSave" class="primary" type="button">Simpan konfigurasi</button><button id="relayPageRefresh" class="secondary" type="button">Muat ulang status</button><span id="relayPageStatus" role="status">Konfigurasi belum dimuat.</span></div>
- </div>
- 
-</section>
-    <section id="page-alarmSettings" class="section">
-      
-      <div class="panel"><div class="panel-head"><div><h3>Konfigurasi alarm dan pengingat</h3><p>Atur ambang batas dan aktif/nonaktifkan notifikasi alarm sesuai kebutuhan.</p></div><span class="badge">Server</span></div><form id="alarmConfigForm" class="alarm-config-form"><div class="alarm-switch-grid">
-<div class="alarm-switch-card"><div><strong>Aktifkan sistem alarm</strong><small>ON: evaluasi ambang dan kirim peringatan Telegram. OFF: hentikan seluruh notifikasi alarm.</small></div><label class="toggle-switch" for="alarmEnabled"><input id="alarmEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
-<div class="alarm-switch-card"><div><strong>Deteksi ESP32 Offline</strong><small>ON: kirim peringatan saat perangkat tidak mengirim data lebih dari 3 menit, dan notifikasi pemulihan saat tersambung kembali.</small></div><label class="toggle-switch" for="alarmDeviceOfflineEnabled"><input id="alarmDeviceOfflineEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
-<div class="alarm-switch-card"><div><strong>Aktifkan pengingat berkala</strong><small>Kirim pengingat ulang selama kondisi masih abnormal.</small></div><label class="toggle-switch" for="alarmReminderEnabled"><input id="alarmReminderEnabled" type="checkbox" checked><span class="toggle-slider"></span></label></div>
-</div><input id="alarmBuzzerEnabled" type="checkbox" hidden><div class="field admin-only hidden"><label for="alarmCustomer">Pelanggan</label><select id="alarmCustomer"></select></div><div class="alarm-threshold-grid"><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinVoltage">Tegangan minimum (V)</label><label class="mini-toggle" title="Aktif/nonaktifkan Tegangan minimum (V)"><input id="alarmVoltageMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinVoltage" type="number" min="0" max="300" step="0.1" value="198" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxVoltage">Tegangan maksimum (V)</label><label class="mini-toggle" title="Aktif/nonaktifkan Tegangan maksimum (V)"><input id="alarmVoltageMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxVoltage" type="number" min="0" max="300" step="0.1" value="231" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxCurrent">Arus maksimum (A)</label><label class="mini-toggle" title="Aktif/nonaktifkan Arus maksimum (A)"><input id="alarmCurrentMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxCurrent" type="number" min="0.001" max="1000" step="0.01" value="4" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxPower">Daya maksimum (W)</label><label class="mini-toggle" title="Aktif/nonaktifkan Daya maksimum (W)"><input id="alarmPowerMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxPower" type="number" min="0" max="10000000" step="1" value="800" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinFrequency">Frekuensi minimum (Hz)</label><label class="mini-toggle" title="Aktif/nonaktifkan Frekuensi minimum (Hz)"><input id="alarmFrequencyMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinFrequency" type="number" min="0" max="1000" step="0.1" value="49.5" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxFrequency">Frekuensi maksimum (Hz)</label><label class="mini-toggle" title="Aktif/nonaktifkan Frekuensi maksimum (Hz)"><input id="alarmFrequencyMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxFrequency" type="number" min="0" max="1000" step="0.1" value="50.5" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinPowerFactor">Power factor minimum</label><label class="mini-toggle" title="Aktif/nonaktifkan Power factor minimum"><input id="alarmPowerFactorMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinPowerFactor" type="number" min="0" max="1" step="0.01" value="0.85" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxTemperature">Suhu maksimum (°C)</label><label class="mini-toggle" title="Aktif/nonaktifkan Suhu maksimum (°C)"><input id="alarmTemperatureMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxTemperature" type="number" min="0" max="50" step="0.1" value="30" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMinHumidity">Kelembapan minimum (%)</label><label class="mini-toggle" title="Aktif/nonaktifkan Kelembapan minimum (%)"><input id="alarmHumidityMinEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMinHumidity" type="number" min="0" max="100" step="1" value="40" required></div><div class="field alarm-threshold-field"><div class="alarm-field-heading"><label for="alarmMaxHumidity">Kelembapan maksimum (%)</label><label class="mini-toggle" title="Aktif/nonaktifkan Kelembapan maksimum (%)"><input id="alarmHumidityMaxEnabled" type="checkbox" checked><span class="mini-toggle-track"></span><small>ON</small></label></div><input id="alarmMaxHumidity" type="number" min="0" max="100" step="1" value="70" required></div></div></div><div class="field"><label for="alarmReminderInterval">Interval pengingat (menit)</label><input id="alarmReminderInterval" type="number" min="5" max="1440" step="5" value="30" required></div><div class="alarm-config-actions"><button class="primary" id="saveAlarmConfig" type="submit">Simpan konfigurasi</button><span id="alarmConfigStatus" class="sub">Memuat…</span></div></form></div></section><section id="page-powerRequest" class="section">
-      <div class="grid-two">
-        <div class="panel"><div class="panel-head"><div><h3>Pengajuan penambahan daya</h3><p>Pilih daya baru dan tuliskan alasan pengajuan.</p></div></div>
-          <form id="powerRequestForm"><div class="field"><label for="requestedPowerVa">Daya yang diajukan</label><select id="requestedPowerVa" required><option value="900">900 VA</option><option value="1300">1.300 VA</option><option value="2200">2.200 VA</option><option value="3500">3.500 VA</option><option value="5500">5.500 VA</option><option value="6600">6.600 VA</option><option value="7700">7.700 VA</option><option value="10600">10.600 VA</option></select></div>
-          <div class="field"><label for="powerRequestReason">Alasan pengajuan</label><textarea id="powerRequestReason" rows="3" maxlength="500" placeholder="Contoh: penambahan peralatan listrik" required></textarea></div><button class="primary" type="submit">Kirim pengajuan</button></form>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: CUSTOMER WORKSPACE (DASHBOARD PELANGGAN TERPISAH)               -->
+  <!-- ======================================================================= -->
+  <div id="customerAppView" class="hidden min-h-screen flex bg-[#EBF4F6] text-slate-800 view-transition">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <!-- CUSTOMER SIDEBAR NAVIGATION (ONLY 7 CUSTOMER MENUS - NO ADMIN MENU) -->
+    <aside id="sidebar" class="sidebar-container fixed lg:sticky top-0 left-0 z-40 h-screen w-[256px] shrink-0 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-hidden select-none no-print">
+      <!-- Decorative Bottom Left Yellow & Cyan Waves -->
+      <svg class="absolute bottom-0 left-0 w-full h-36 pointer-events-none opacity-95" viewBox="0 0 256 140" fill="none" preserveAspectRatio="none">
+        <path d="M0 78 C65 68, 120 98, 185 140 L0 140 Z" fill="#FACC15" />
+        <path d="M95 140 C145 102, 205 92, 256 112 L256 140 Z" fill="#2299B9" opacity="0.85" />
+      </svg>
+
+      <div class="relative z-10 flex flex-col h-full">
+        <!-- Brand Logo -->
+        <div class="px-6 pt-6 pb-5 flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+            <div class="w-9 h-9 rounded-xl bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center shadow-inner">
+              <svg class="w-6 h-6 text-[#FACC15]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" />
+              </svg>
+            </div>
+            <span class="text-[24px] font-extrabold tracking-tight text-white">kWh-Ku</span>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-teal-100 hover:bg-white/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
         </div>
-        <div class="panel power-info-panel"><h3>Informasi</h3><p class="sub">Pengajuan perlu disetujui Admin terlebih dahulu. Setelah disetujui, daya dan tarif pelanggan akan diperbarui sesuai golongan yang ditetapkan sistem.</p><div class="power-info-actions"><button class="secondary customer-only" id="resetCalculationPeriod">Reset periode perhitungan</button><button class="secondary customer-only" id="resetMyData">Reset riwayat data saya</button></div></div>
+
+        <!-- Menu List (7 Customer Menus) -->
+        <nav class="px-3.5 space-y-1.5 flex-1 overflow-y-auto pb-28">
+          <button onclick="navigateTo('dashboard')" data-page="dashboard" class="nav-btn nav-item-active w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="home" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button onclick="navigateTo('kalender')" data-page="kalender" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="calendar-days" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Kalender Pemakaian</span>
+          </button>
+
+          <button onclick="navigateTo('riwayat')" data-page="riwayat" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="history" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Riwayat Penggunaan</span>
+          </button>
+
+          <button onclick="navigateTo('monitoring')" data-page="monitoring" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="activity" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Monitoring Teknis</span>
+          </button>
+
+          <button onclick="navigateTo('relay')" data-page="relay" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="power" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Kontrol Relay</span>
+          </button>
+
+          <button onclick="navigateTo('alarm')" data-page="alarm" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="bell-ring" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Pengaturan Alarm</span>
+          </button>
+
+          <button onclick="navigateTo('daya')" data-page="daya" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left leading-snug">
+            <i data-lucide="file-plus-2" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Pengajuan Penambahan Daya</span>
+          </button>
+
+          <div class="pt-3 mt-3 border-t border-white/10">
+            <button onclick="logoutUser()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-semibold text-rose-200 hover:bg-rose-500/20 hover:text-white transition-all text-left">
+              <i data-lucide="log-out" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Keluar Akun</span>
+            </button>
+          </div>
+        </nav>
       </div>
-      <div class="panel table-panel"><div class="panel-head"><div><h3>Riwayat pengajuan</h3><p>Admin dapat menyetujui atau menolak pengajuan pelanggan.</p></div></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Daya saat ini</th><th>Daya diajukan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="powerRequestTable"><tr><td colspan="7" class="empty">Memuat pengajuan…</td></tr></tbody></table></div></div>
-    </section>
-    <section id="page-customers" class="section">
-      <div class="panel table-panel"><div class="panel-head"><div><h3>Daftar pelanggan</h3><p>Kelola pelanggan dan pantau ringkasan penggunaan mereka.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="printCustomers">🖨 Cetak rekap</button><button class="primary" id="addCustomer">＋ Tambah pelanggan</button></div></div><div class="filter-row" style="padding:0 20px;margin-top:18px"><input id="customerSearch" placeholder="Cari nama / ID pelanggan..." /></div><div class="table-wrap"><table><thead><tr><th>ID pelanggan</th><th>Nama pelanggan</th><th>Daya</th><th>Penggunaan bulan ini</th><th>Biaya berjalan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="customerTable"></tbody></table></div></div>
-    </section>
-  </main>
-</div>
-<div id="printArea"></div><div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
-<script src="config.js?v=connection-fix-v2"></script>
-<script src="demo.js?v=relay-control-v3"></script>
-<script src="app.js?v=units-truncation-2dp-v1"></script>
+    </aside>
+
+    <!-- CUSTOMER MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 bg-[#EBF4F6]/90 backdrop-blur-md border-b border-[#D7E9EE] px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-white border border-[#D4E7EC] text-[#0C4A59] hover:bg-teal-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <div id="headerIconBox" class="w-11 h-11 rounded-xl bg-[#D4ECF1] border border-[#BEE1E8] text-[#0E6B82] flex items-center justify-center shrink-0 shadow-2xs">
+            <i id="headerIcon" data-lucide="home" class="w-5 h-5"></i>
+          </div>
+
+          <div class="min-w-0">
+            <h1 id="headerTitle" class="text-lg sm:text-[21px] font-extrabold text-[#0F2937] tracking-tight truncate">Dashboard</h1>
+            <p id="headerSubtitle" class="text-xs sm:text-[13px] text-slate-500 truncate">Ringkasan pemakaian energi listrik dan kondisi perangkat secara real-time</p>
+          </div>
+        </div>
+
+        <!-- Right: Live Sim Pill + Server Online Badge + Notification Bell + User Profile -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <button onclick="toggleLiveSim()" id="liveSimBtn" title="Aktifkan/Matikan Simulasi Sensor Real-time" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#CFE4EA] text-[#0E6B82] hover:bg-cyan-50 transition">
+            <span id="liveSimDot" class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+            <span id="liveSimText">Live Sensor</span>
+          </button>
+
+          <div class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#D4E7EC] shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-4 ring-green-100"></span>
+            <span class="text-xs font-bold text-[#15803D]">Server Online</span>
+          </div>
+
+          <!-- Notification Bell Dropdown -->
+          <div class="relative">
+            <button onclick="toggleNotifDropdown()" class="relative w-10 h-10 rounded-xl bg-white border border-[#D4E7EC] hover:bg-slate-50 flex items-center justify-center text-slate-700 transition shadow-2xs">
+              <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
+              <span id="notifBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#FACC15] text-slate-900 text-[11px] font-extrabold flex items-center justify-center border-2 border-[#EBF4F6]">2</span>
+            </button>
+
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-[#DCECEF] shadow-xl p-4 z-50">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+                <span class="text-sm font-bold text-slate-800">Notifikasi Perangkat (2)</span>
+                <button onclick="clearNotifications()" class="text-xs font-semibold text-[#2596B8] hover:underline">Tandai dibaca</button>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-100 flex gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                  <div>
+                    <p id="notifDeviceTitle" class="font-semibold text-slate-800">Perangkat ESP32-001 Terhubung</p>
+                    <p class="text-slate-500 mt-0.5">Kualitas pembacaan sensor PZEM-004T stabil (98,6% valid).</p>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-sky-50/80 border border-sky-100 flex gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-500 mt-1.5 shrink-0"></span>
+                  <div>
+                    <p class="font-semibold text-slate-800">Efisiensi Energi Bulan Ini</p>
+                    <p class="text-slate-500 mt-0.5">Konsumsi listrik masih dalam batas aman kapasitas daya.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Pill -->
+          <div class="relative">
+            <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-white border border-[#D4E7EC] hover:bg-slate-50 transition shadow-2xs">
+              <div id="custAvatarInitials" class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0C4A59] to-[#2596B8] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                DR
+              </div>
+              <div class="hidden sm:block text-left leading-tight">
+                <p id="custHeaderName" class="text-xs font-bold text-slate-800">Denis Rohmansyah</p>
+                <p id="custHeaderMeta" class="text-[11px] text-slate-500 font-medium">Kamar Kost • 900 VA</p>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 hidden sm:block"></i>
+            </button>
+
+            <!-- Profile Dropdown -->
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-[#DCECEF] shadow-xl p-2 z-50 text-xs">
+              <div class="px-3 py-2 border-b border-slate-100">
+                <p id="custDropdownName" class="font-bold text-slate-800">Denis Rohmansyah</p>
+                <p id="custDropdownId" class="text-slate-500">ID: PLG-001 • Kamar Kost</p>
+              </div>
+              <button onclick="navigateTo('daya'); toggleProfileDropdown();" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2 mt-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i> Ajukan Tambah Daya
+              </button>
+              <button onclick="navigateTo('alarm'); toggleProfileDropdown();" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-[#2596B8]"></i> Pengaturan Alarm
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button onclick="logoutUser()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-50 text-rose-600 font-bold flex items-center gap-2">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar (Logout)
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CUSTOMER MAIN VIEW CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+
+        <!-- =================================================================== -->
+        <!-- PAGE 1: DASHBOARD PELANGGAN                                         -->
+        <!-- =================================================================== -->
+        <section id="page-dashboard" class="page-section space-y-5">
+
+          <!-- Welcome Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#DFF2F7] via-[#E5F5F9] to-[#CBEAF2] border border-[#C6E5EE] px-6 py-5 sm:px-7 sm:py-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-card">
+            <div class="flex items-center gap-5 z-10">
+              <div class="hidden sm:flex shrink-0 w-20 h-16 items-center justify-center">
+                <svg viewBox="0 0 96 76" class="w-full h-full" fill="none">
+                  <circle cx="62" cy="24" r="18" fill="#FEF08A" opacity="0.85"/>
+                  <rect x="20" y="34" width="38" height="32" rx="3" fill="#FFFFFF" stroke="#1E7B94" stroke-width="2"/>
+                  <path d="M14 36L39 16L64 36H14Z" fill="#2596B8" stroke="#155E75" stroke-width="2" stroke-linejoin="round"/>
+                  <rect x="27" y="47" width="10" height="19" rx="1.5" fill="#93C5FD" stroke="#1E7B94" stroke-width="1.5"/>
+                  <rect x="42" y="43" width="10" height="10" rx="1.5" fill="#FDE047" stroke="#1E7B94" stroke-width="1.5"/>
+                  <path d="M66 14L56 30H64L61 44L73 27H65L66 14Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5" stroke-linejoin="round"/>
+                  <line x1="8" y1="66" x2="88" y2="66" stroke="#1E7B94" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span id="custBannerBadge" class="px-2.5 py-0.5 rounded-full bg-[#0C4A59] text-[#FACC15] text-[11px] font-extrabold">
+                    ID: PLG-001 • Kategori: Kamar Kost
+                  </span>
+                  <span id="custBannerPowerBadge" class="px-2.5 py-0.5 rounded-full bg-white/90 text-[#0C4A59] text-[11px] font-bold border border-[#BEE1E8]">
+                    Kapasitas 900 VA
+                  </span>
+                </div>
+                <h2 id="custWelcomeHeadline" class="text-lg sm:text-[21px] font-extrabold text-[#0F2937] tracking-tight">Selamat datang kembali, Denis!</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5 max-w-2xl">Pantau konsumsi energi listrik, kondisi lingkungan, dan status perangkat kWh-Ku secara real-time.</p>
+              </div>
+            </div>
+
+            <div class="hidden md:block shrink-0 w-56 h-16">
+              <svg viewBox="0 0 240 72" class="w-full h-full" fill="none">
+                <path d="M10 68 Q65 44 125 68 Z" fill="#A5D8E6" opacity="0.7"/>
+                <path d="M85 68 Q155 38 230 68 Z" fill="#7CC4D8" opacity="0.65"/>
+                <circle cx="52" cy="56" r="7" fill="#16A34A" opacity="0.8"/>
+                <rect x="51" y="61" width="2" height="7" fill="#065F46"/>
+                <circle cx="66" cy="58" r="5" fill="#22C55E" opacity="0.85"/>
+                <g stroke="#1E6B7B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M168 68L177 14L186 68"/>
+                  <line x1="162" y1="26" x2="192" y2="26"/>
+                  <line x1="165" y1="38" x2="189" y2="38"/>
+                  <line x1="171" y1="48" x2="183" y2="48"/>
+                  <line x1="169" y1="58" x2="185" y2="58"/>
+                  <path d="M172 38L183 48M182 38L171 48"/>
+                  <path d="M170 58L185 68M184 58L169 68"/>
+                </g>
+                <path d="M110 22 Q136 31 162 26" stroke="#64748B" stroke-width="1" stroke-dasharray="2 2"/>
+                <path d="M192 26 Q214 33 236 24" stroke="#64748B" stroke-width="1"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4 KPI STAT CARDS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-4 sm:p-5 shadow-card hover:shadow-cardHover transition flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FEF08A] flex items-center justify-center shrink-0">
+                <svg class="w-8 h-8 text-[#EAB308]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="6" rx="7" ry="3" fill="#FACC15" fill-opacity="0.35"/>
+                  <path d="M5 6v4c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/>
+                  <path d="M5 10v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/>
+                  <path d="M5 14v4c0 1.66 3.13 3 7 3s7-1.34 7-3v-4"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-500">Biaya Bulan Ini</p>
+                <p id="kpiBiaya" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">Rp 22.281</p>
+                <p class="text-[11px] font-bold text-[#16A34A] mt-0.5 flex items-center gap-1">
+                  <span>▼ -12,4 %</span>
+                  <span class="text-slate-500 font-medium">dari bulan lalu</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-4 sm:p-5 shadow-card hover:shadow-cardHover transition flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FEF08A] flex items-center justify-center shrink-0">
+                <svg class="w-8 h-8 text-[#EAB308]" viewBox="0 0 24 24" fill="#FACC15" stroke="#CA8A04" stroke-width="1.6">
+                  <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-500">Energi Bulan Ini</p>
+                <p id="kpiEnergi" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">36,842 kWh</p>
+                <p class="text-[11px] font-bold text-[#DC2626] mt-0.5 flex items-center gap-1">
+                  <span>▲ +8,21 %</span>
+                  <span class="text-slate-500 font-medium">dari bulan lalu</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-4 sm:p-5 shadow-card hover:shadow-cardHover transition flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FEF08A] flex items-center justify-center shrink-0">
+                <svg class="w-8 h-8 text-[#CA8A04]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 14l4-4" stroke-linecap="round"/>
+                  <path d="M3.34 17a10 10 0 1 1 17.32 0" stroke-linecap="round"/>
+                  <circle cx="12" cy="14" r="2" fill="#FACC15"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-500">Daya Saat Ini</p>
+                <p id="kpiDaya" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">128,6 W</p>
+                <p id="kpiDayaSub" class="text-[11px] font-medium text-slate-500 mt-0.5">Beban aktif kamar kost</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-4 sm:p-5 shadow-card hover:shadow-cardHover transition flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FEF08A] flex items-center justify-center shrink-0">
+                <svg class="w-8 h-8 text-[#CA8A04]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2-2.5-2-3 2V3z" fill="#FACC15" fill-opacity="0.3"/>
+                  <line x1="8" y1="8" x2="16" y2="8" stroke-linecap="round"/>
+                  <line x1="8" y1="12" x2="14" y2="12" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-500">Estimasi Tagihan</p>
+                <p id="kpiEstimasi" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">Rp 22.281</p>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">Tarif: <span id="kpiTariffText" class="font-semibold text-slate-700">Rp 605,00 / kWh</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MIDDLE ROW: GRAFIK KONSUMSI ENERGI + STATUS PERANGKAT -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-[16px] font-bold text-slate-900">Grafik Konsumsi Energi</h3>
+                    <p class="text-[11px] font-semibold text-slate-500">Energi (kWh)</p>
+                  </div>
+                </div>
+
+                <div class="inline-flex items-center bg-[#F1F7F9] p-1 rounded-xl border border-[#DCECEF]">
+                  <button onclick="switchDashboardChart('hari')" id="btnChartHari" class="chart-filter-btn px-3.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Hari</button>
+                  <button onclick="switchDashboardChart('minggu')" id="btnChartMinggu" class="chart-filter-btn px-3.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Minggu</button>
+                  <button onclick="switchDashboardChart('bulan')" id="btnChartBulan" class="chart-filter-btn px-3.5 py-1 rounded-lg text-xs font-bold bg-[#2596B8] text-white shadow-xs transition">Bulan</button>
+                </div>
+              </div>
+
+              <div class="relative w-full h-[225px]">
+                <canvas id="dashboardEnergyChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 pb-4 border-b border-slate-100">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                      <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-[16px] font-bold text-slate-900">Status Perangkat</h3>
+                      <p id="custDeviceNodeId" class="text-xs font-bold text-slate-600 mt-0.5">ESP32-001</p>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#16A34A] text-white shadow-2xs">Online</span>
+                </div>
+
+                <div class="mt-4 space-y-3 text-[13px]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 flex items-center gap-2">
+                      <i data-lucide="clock" class="w-4 h-4 text-[#2596B8]"></i> Uptime
+                    </span>
+                    <span id="deviceUptime" class="font-bold text-slate-800 tabular-nums">3 hari 12 jam 24 menit</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 flex items-center gap-2">
+                      <i data-lucide="wifi" class="w-4 h-4 text-[#2596B8]"></i> IP Lokal
+                    </span>
+                    <span id="custDeviceIp" class="font-bold text-slate-800 tabular-nums">192.168.1.42</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 flex items-center gap-2">
+                      <i data-lucide="refresh-cw" class="w-4 h-4 text-[#2596B8]"></i> Terakhir Update
+                    </span>
+                    <span id="liveTimestampDash" class="font-bold text-slate-800 tabular-nums">26 Nov 2026, 16:15:12</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 rounded-xl bg-[#FEF9C3] border border-[#FDE047] p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#FACC15] text-slate-900 flex items-center justify-center shrink-0 shadow-2xs">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-extrabold text-slate-900">Sistem Normal</p>
+                  <p class="text-[11px] font-medium text-slate-700">Tidak ada alarm aktif.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM ROW: 3 SNAPSHOT & RECENT USAGE CARDS -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center gap-2.5 mb-4">
+                <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                  <i data-lucide="zap" class="w-4 h-4 fill-yellow-400"></i>
+                </div>
+                <h3 class="text-[15px] font-bold text-slate-900">Snapshot PZEM-004T (Listrik)</h3>
+              </div>
+
+              <div class="grid grid-cols-3 gap-y-4 gap-x-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0 text-xs font-bold">V</span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Tegangan</p>
+                    <p id="pzemVoltage" class="text-[13px] font-extrabold text-slate-900 tabular-nums">220,4 V</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0 text-xs font-bold">A</span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Arus</p>
+                    <p id="pzemCurrent" class="text-[13px] font-extrabold text-slate-900 tabular-nums">0,584 A</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Daya</p>
+                    <p id="pzemPower" class="text-[13px] font-extrabold text-slate-900 tabular-nums">128,6 W</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0">
+                    <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Energi (Total)</p>
+                    <p id="pzemTotalEnergy" class="text-[12px] font-extrabold text-slate-900 tabular-nums">1.284,000 kWh</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0 text-xs font-bold">φ</span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Power Factor</p>
+                    <p id="pzemPf" class="text-[13px] font-extrabold text-slate-900 tabular-nums">0,98</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0">
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <div>
+                    <p class="text-[11px] text-slate-500">Frekuensi</p>
+                    <p id="pzemFreq" class="text-[13px] font-extrabold text-slate-900 tabular-nums">49,9 Hz</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex flex-col justify-between">
+              <div class="flex items-center gap-2.5 mb-3">
+                <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                  <i data-lucide="thermometer" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-[15px] font-bold text-slate-900">Snapshot DHT11 (Lingkungan)</h3>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 my-auto">
+                <div class="rounded-xl bg-[#F4FAFB] border border-[#DCECEF] p-3.5 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FEF9C3] text-[#D97706] flex items-center justify-center shrink-0">
+                    <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Suhu</p>
+                    <p id="dhtTemp" class="text-lg font-extrabold text-slate-900 tabular-nums">29,4 °C</p>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-[#F4FAFB] border border-[#DCECEF] p-3.5 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#FEF9C3] text-[#0284C7] flex items-center justify-center shrink-0">
+                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-slate-500 font-medium">Kelembapan</p>
+                    <p id="dhtHum" class="text-lg font-extrabold text-slate-900 tabular-nums">68,0 %</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="text-[15px] font-bold text-slate-900">Pemakaian Terakhir (Harian)</h3>
+                </div>
+                <button onclick="navigateTo('riwayat')" class="text-[11px] font-bold text-[#2596B8] hover:underline">Semua</button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="text-slate-400 border-b border-slate-100">
+                      <th class="pb-2 font-semibold">Waktu</th>
+                      <th class="pb-2 font-semibold text-right">Energi (kWh)</th>
+                      <th class="pb-2 font-semibold text-right">Biaya (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 tabular-nums">
+                    <tr onclick="openHourlyDetailModal('Hari ini, 16:00', '1,284', '776')" class="hover:bg-[#F2F9FB] cursor-pointer transition">
+                      <td class="py-2 font-medium text-slate-700">Hari ini, 16:00</td>
+                      <td class="py-2 font-bold text-slate-900 text-right">1,284</td>
+                      <td class="py-2 font-bold text-slate-800 text-right">776 <span class="text-slate-400 ml-0.5">›</span></td>
+                    </tr>
+                    <tr onclick="openHourlyDetailModal('Hari ini, 15:00', '1,276', '771')" class="hover:bg-[#F2F9FB] cursor-pointer transition">
+                      <td class="py-2 font-medium text-slate-700">Hari ini, 15:00</td>
+                      <td class="py-2 font-bold text-slate-900 text-right">1,276</td>
+                      <td class="py-2 font-bold text-slate-800 text-right">771 <span class="text-slate-400 ml-0.5">›</span></td>
+                    </tr>
+                    <tr onclick="openHourlyDetailModal('Hari ini, 14:00', '1,269', '768')" class="hover:bg-[#F2F9FB] cursor-pointer transition">
+                      <td class="py-2 font-medium text-slate-700">Hari ini, 14:00</td>
+                      <td class="py-2 font-bold text-slate-900 text-right">1,269</td>
+                      <td class="py-2 font-bold text-slate-800 text-right">768 <span class="text-slate-400 ml-0.5">›</span></td>
+                    </tr>
+                    <tr onclick="openHourlyDetailModal('Hari ini, 13:00', '1,261', '763')" class="hover:bg-[#F2F9FB] cursor-pointer transition">
+                      <td class="py-2 font-medium text-slate-700">Hari ini, 13:00</td>
+                      <td class="py-2 font-bold text-slate-900 text-right">1,261</td>
+                      <td class="py-2 font-bold text-slate-800 text-right">763 <span class="text-slate-400 ml-0.5">›</span></td>
+                    </tr>
+                    <tr onclick="openHourlyDetailModal('Hari ini, 12:00', '1,255', '759')" class="hover:bg-[#F2F9FB] cursor-pointer transition">
+                      <td class="py-2 font-medium text-slate-700">Hari ini, 12:00</td>
+                      <td class="py-2 font-bold text-slate-900 text-right">1,255</td>
+                      <td class="py-2 font-bold text-slate-800 text-right">759 <span class="text-slate-400 ml-0.5">›</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 2: KALENDER PEMAKAIAN                                          -->
+        <!-- =================================================================== -->
+        <section id="page-kalender" class="page-section hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+              <div class="flex items-center justify-between mb-5">
+                <button onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-xl border border-[#DCECEF] hover:bg-slate-50 flex items-center justify-center text-slate-600 transition">
+                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <h3 id="calendarMonthTitle" class="text-lg font-extrabold text-slate-900">November 2026</h3>
+                <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-xl border border-[#DCECEF] hover:bg-slate-50 flex items-center justify-center text-slate-600 transition">
+                  <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 pb-3 border-b border-slate-100">
+                <div>Sen</div>
+                <div>Sel</div>
+                <div>Rab</div>
+                <div>Kam</div>
+                <div>Jum</div>
+                <div>Sab</div>
+                <div>Min</div>
+              </div>
+
+              <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2 pt-3"></div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card flex flex-col justify-between">
+              <div>
+                <h3 class="text-[17px] font-extrabold text-slate-900">Ringkasan Tanggal</h3>
+                <p id="selectedDateLabel" class="text-sm font-semibold text-[#2596B8] mt-0.5 pb-4 border-b border-slate-100">16 November 2026</p>
+
+                <div class="mt-5 space-y-4">
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-sm font-semibold text-slate-600">Energi</span>
+                    </div>
+                    <span id="calDetailEnergy" class="text-base font-extrabold text-slate-900 tabular-nums">1,376 kWh</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                        <i data-lucide="coins" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-sm font-semibold text-slate-600">Biaya</span>
+                    </div>
+                    <span id="calDetailCost" class="text-base font-extrabold text-slate-900 tabular-nums">Rp 832</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-sm font-semibold text-slate-600">Rata-rata Daya</span>
+                    </div>
+                    <span id="calDetailPower" class="text-base font-extrabold text-slate-900 tabular-nums">57,3 W</span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="openCalendarDayDetail()" class="mt-6 w-full py-3 px-4 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <span>Lihat Detail Hari Ini</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 3: RIWAYAT PENGGUNAAN                                          -->
+        <!-- =================================================================== -->
+        <section id="page-riwayat" class="page-section hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 flex-1">
+              <div class="relative min-w-[210px] flex-1 sm:flex-initial">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="historySearchInput" oninput="filterHistoryTable()" type="text" placeholder="Cari tanggal..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-medium focus:outline-none focus:border-[#2596B8]" />
+              </div>
+
+              <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-semibold text-slate-700">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#2596B8]"></i>
+                <span>01 Nov 2026 - 26 Nov 2026</span>
+              </div>
+
+              <select id="historyStatusFilter" onchange="filterHistoryTable()" class="px-3.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#2596B8]">
+                <option value="all">Semua Status</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Berjalan">Berjalan</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button onclick="exportHistoryCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white text-xs font-bold transition shadow-2xs">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Ekspor CSV</span>
+              </button>
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#DCECEF] hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Cetak</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-[13px]">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200/80">
+                    <th class="pb-3 font-bold">No</th>
+                    <th class="pb-3 font-bold">Tanggal</th>
+                    <th class="pb-3 font-bold">Pelanggan</th>
+                    <th class="pb-3 font-bold text-right">Energi (kWh)</th>
+                    <th class="pb-3 font-bold text-right">Biaya (Rp)</th>
+                    <th class="pb-3 font-bold text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card h-fit">
+              <h3 class="text-[17px] font-extrabold text-slate-900 pb-3.5 border-b border-slate-100">Rekapitulasi Periode</h3>
+
+              <div class="mt-4 space-y-4">
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                      <i data-lucide="zap" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-600">Total Energi</span>
+                  </div>
+                  <span id="recapTotalEnergy" class="text-sm font-extrabold text-slate-900 tabular-nums">36,842 kWh</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                      <i data-lucide="wallet" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-600">Total Biaya</span>
+                  </div>
+                  <span id="recapTotalCost" class="text-sm font-extrabold text-slate-900 tabular-nums">Rp 22.281</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF]">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                      <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-600">Rata-rata Harian</span>
+                  </div>
+                  <span id="recapDailyAvg" class="text-sm font-extrabold text-slate-900 tabular-nums">1,228 kWh</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 4: MONITORING TEKNIS                                           -->
+        <!-- =================================================================== -->
+        <section id="page-monitoring" class="page-section hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] px-5 py-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <span id="techDeviceNodeId" class="text-base font-extrabold text-slate-900">ESP32-001</span>
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-[#16A34A] text-white">Online</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-500">
+              Terakhir Update: <span id="liveTimestampTech" class="font-bold text-slate-800 tabular-nums">26 Nov 2026, 16:15:12</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">PZEM-004T (Listrik)</h3>
+              </div>
+              <div class="mt-3.5 space-y-2.5 text-xs sm:text-[13px] tabular-nums">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Tegangan</span>
+                  <span id="techVoltage" class="font-extrabold text-slate-900">220,4 V</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Arus</span>
+                  <span id="techCurrent" class="font-extrabold text-slate-900">0,584 A</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Daya</span>
+                  <span id="techPower" class="font-extrabold text-slate-900">128,6 W</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Energi</span>
+                  <span id="techTotalEnergy" class="font-extrabold text-slate-900">1.284,000 kWh</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                  <i data-lucide="thermometer" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">DHT11 (Lingkungan)</h3>
+              </div>
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] text-center">
+                  <p class="text-xs text-slate-500">Suhu</p>
+                  <p id="techTemp" class="text-lg font-extrabold text-slate-900 mt-1 tabular-nums">29,4 °C</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] text-center">
+                  <p class="text-xs text-slate-500">Kelembapan</p>
+                  <p id="techHum" class="text-lg font-extrabold text-slate-900 mt-1 tabular-nums">68,0 %</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                <div class="w-8 h-8 rounded-lg bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">Kualitas Data</h3>
+              </div>
+              <div class="mt-3.5 space-y-3 text-xs sm:text-[13px] tabular-nums">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-slate-600 font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span> Data Valid
+                  </span>
+                  <span class="font-extrabold text-[#16A34A]">98,6 %</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-slate-600 font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> Data Hilang
+                  </span>
+                  <span class="font-extrabold text-[#D97706]">0,8 %</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-slate-600 font-medium">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span> Data Tidak Normal
+                  </span>
+                  <span class="font-extrabold text-[#DC2626]">0,6 %</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tren Daya (W) - 24 Jam Terakhir</h3>
+              <div class="relative h-[210px]">
+                <canvas id="techPowerChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tren Suhu (°C) - 24 Jam Terakhir</h3>
+              <div class="relative h-[210px]">
+                <canvas id="techTempChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 5: KONTROL RELAY                                               -->
+        <!-- =================================================================== -->
+        <section id="page-relay" class="page-section hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center">
+                  <i data-lucide="plug-zap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Relay CH1</h3>
+                  <p id="relaySubtitleLoc" class="text-xs text-slate-500">Kontrol beban listrik properti terdaftar</p>
+                </div>
+              </div>
+              <span id="relayTopBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#16A34A] text-white">ON</span>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-6 flex flex-col items-center sm:items-start">
+                <p class="text-xs font-bold text-slate-600 mb-2">Mode Operasi</p>
+                <div class="inline-flex rounded-xl bg-[#F1F7F9] p-1 border border-[#DCECEF] w-full max-w-xs">
+                  <button onclick="setRelayMode('AUTO')" id="btnModeAuto" class="flex-1 py-2 px-4 rounded-lg text-xs font-extrabold bg-[#2596B8] text-white flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i> AUTO
+                  </button>
+                  <button onclick="setRelayMode('MANUAL')" id="btnModeManual" class="flex-1 py-2 px-4 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="hand" class="w-3.5 h-3.5"></i> MANUAL
+                  </button>
+                </div>
+
+                <div class="mt-6 flex items-center gap-5">
+                  <button onclick="toggleRelayState()" id="bigPowerBtn" class="power-btn-on w-24 h-24 rounded-full flex flex-col items-center justify-center text-slate-900 font-extrabold transition-all active:scale-95 cursor-pointer">
+                    <i data-lucide="power" class="w-7 h-7 mb-0.5"></i>
+                    <span id="bigPowerBtnText" class="text-sm tracking-wide">ON</span>
+                  </button>
+                  <div class="text-xs text-slate-500 max-w-[200px]">
+                    <p class="font-bold text-slate-700">Sakelar Utama Beban</p>
+                    <p id="relayHintText" class="mt-1">Klik tombol daya untuk mengubah status beban (otomatis beralih ke mode MANUAL).</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="md:col-span-6 rounded-2xl bg-[#F8FCFD] border border-[#DCECEF] p-4 sm:p-5">
+                <h4 class="text-sm font-extrabold text-slate-800 mb-3">Status Sistem</h4>
+                <ul class="space-y-2.5 text-xs sm:text-[13px]">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                    <span class="text-slate-500">Mode:</span>
+                    <span id="sysRelayMode" class="font-extrabold text-slate-900">AUTO</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span id="sysRelayDot" class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                    <span class="text-slate-500">Status Relay:</span>
+                    <span id="sysRelayState" class="font-extrabold text-[#16A34A]">ON</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                    <span class="text-slate-500">Interlock:</span>
+                    <span class="font-bold text-slate-800">Nonaktif</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+                    <span class="text-slate-500">Alasan:</span>
+                    <span id="sysRelayReason" class="font-bold text-slate-800">Kondisi normal</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#2596B8]"></span>
+                    <span class="text-slate-500">Terakhir Update:</span>
+                    <span id="sysRelayUpdated" class="font-bold text-slate-800 tabular-nums">26 Nov 2026, 16:15:12</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">Riwayat Event Relay</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-[13px]">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-100">
+                    <th class="pb-2.5 font-bold">Waktu</th>
+                    <th class="pb-2.5 font-bold">Kejadian</th>
+                    <th class="pb-2.5 font-bold">Sumber</th>
+                    <th class="pb-2.5 font-bold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="relayEventLogBody" class="divide-y divide-slate-100 tabular-nums">
+                  <tr>
+                    <td class="py-2.5 text-slate-600">26 Nov 2026, 16:15</td>
+                    <td class="py-2.5 font-bold text-slate-800">Relay ON</td>
+                    <td class="py-2.5 text-slate-600">Sistem (AUTO)</td>
+                    <td class="py-2.5 text-right"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Aktif</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 text-slate-600">26 Nov 2026, 07:15</td>
+                    <td class="py-2.5 font-bold text-slate-800">Relay OFF</td>
+                    <td class="py-2.5 text-slate-600">Manual Web</td>
+                    <td class="py-2.5 text-right"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Selesai</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 6: PENGATURAN ALARM                                            -->
+        <!-- =================================================================== -->
+        <section id="page-alarm" class="page-section hidden">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200">
+                    <th class="pb-3 font-bold">Parameter</th>
+                    <th class="pb-3 font-bold text-center">Aktif</th>
+                    <th class="pb-3 font-bold">Nilai Ambang</th>
+                    <th class="pb-3 font-bold text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="alarmTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+              <button onclick="saveAlarmSettings()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Pengaturan</span>
+              </button>
+              <button onclick="resetAlarmSettings()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-[#DCECEF] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset ke Default</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- PAGE 7: PENGAJUAN PENAMBAHAN DAYA                                   -->
+        <!-- =================================================================== -->
+        <section id="page-daya" class="page-section hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form onsubmit="submitPowerUpgrade(event)" class="lg:col-span-8 bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">Pelanggan Terdaftar</label>
+                  <input id="upgradeCustomerInput" type="text" value="Denis Rohmansyah (PLG-001)" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-slate-100 text-sm font-bold text-slate-800" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">Daya Saat Ini</label>
+                  <input id="upgradeCurrentPowerInput" type="text" value="900 VA" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-slate-100 text-sm font-bold text-slate-700" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Daya yang Diminta</label>
+                <select id="upgradeTargetPower" class="w-full sm:w-1/2 px-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-sm font-bold text-slate-900 focus:outline-none focus:border-[#2596B8]">
+                  <option value="1.300 VA" selected>1.300 VA</option>
+                  <option value="2.200 VA">2.200 VA</option>
+                  <option value="3.500 VA">3.500 VA</option>
+                  <option value="5.500 VA">5.500 VA</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Alasan Pengajuan</label>
+                <textarea id="upgradeReasonInput" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-sm text-slate-800 focus:outline-none focus:border-[#2596B8]">Penambahan perangkat elektronik untuk kebutuhan operasional harian.</textarea>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white text-sm font-bold shadow-sm transition">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Ajukan Permohonan</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card h-fit">
+              <h3 class="text-base font-extrabold text-slate-900 pb-3.5 border-b border-slate-100">Status Pengajuan</h3>
+
+              <div class="mt-5 relative pl-7 space-y-6 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                <div class="relative">
+                  <span class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-2xs">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <p class="text-sm font-extrabold text-slate-900">Pengajuan Dikirim</p>
+                  <p id="upgradeSentTime" class="text-xs text-slate-500 mt-0.5">26 Nov 2026, 14:30</p>
+                </div>
+
+                <div class="relative">
+                  <span id="upgradeStep2Badge" class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-[#FACC15] text-slate-900 flex items-center justify-center shadow-2xs">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <p class="text-sm font-extrabold text-slate-900">Dalam Verifikasi</p>
+                  <p id="upgradeVerifyNote" class="text-xs text-slate-500 mt-0.5">Menunggu pengecekan oleh admin</p>
+                </div>
+
+                <div class="relative">
+                  <span id="upgradeStep3Badge" class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center">
+                    <i data-lucide="circle-dot" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <p id="upgradeStep3Title" class="text-sm font-bold text-slate-500">Disetujui / Ditolak</p>
+                  <p id="upgradeStep3Note" class="text-xs text-slate-400 mt-0.5">Akan diperbarui setelah verifikasi</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: SEPARATED ADMIN DASHBOARD WORKSPACE                             -->
+  <!-- ======================================================================= -->
+  <div id="adminAppView" class="hidden min-h-screen flex bg-[#EBF4F6] text-slate-800 view-transition">
+
+    <!-- Mobile Admin Sidebar Backdrop -->
+    <div id="adminSidebarBackdrop" onclick="toggleAdminMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+    <!-- ADMIN SIDEBAR NAVIGATION (SEPARATED ADMIN PORTAL) -->
+    <aside id="adminSidebar" class="sidebar-container fixed lg:sticky top-0 left-0 z-40 h-screen w-[264px] shrink-0 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-hidden select-none no-print">
+      <!-- Signature Yellow & Cyan Waves -->
+      <svg class="absolute bottom-0 left-0 w-full h-36 pointer-events-none opacity-95" viewBox="0 0 264 140" fill="none" preserveAspectRatio="none">
+        <path d="M0 78 C65 68, 125 98, 192 140 L0 140 Z" fill="#FACC15" />
+        <path d="M100 140 C150 102, 210 92, 264 112 L264 140 Z" fill="#2299B9" opacity="0.85" />
+      </svg>
+
+      <div class="relative z-10 flex flex-col h-full">
+        <!-- Brand Logo + ADMIN PANEL Badge -->
+        <div class="px-6 pt-6 pb-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateAdminTo('overview')">
+              <div class="w-9 h-9 rounded-xl bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center shadow-inner">
+                <svg class="w-6 h-6 text-[#FACC15]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" />
+                </svg>
+              </div>
+              <span class="text-[24px] font-extrabold tracking-tight text-white">kWh-Ku</span>
+            </div>
+            <button onclick="toggleAdminMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-teal-100 hover:bg-white/10">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FACC15]/15 border border-[#FACC15]/40 text-[#FACC15] text-[11px] font-extrabold tracking-wider">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+            <span>ADMIN CONTROL PANEL</span>
+          </div>
+        </div>
+
+        <!-- Admin Menu List -->
+        <nav class="px-3.5 space-y-1.5 flex-1 overflow-y-auto pb-28">
+          <button onclick="navigateAdminTo('overview')" data-admin-page="overview" class="admin-nav-btn nav-item-active w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Ringkasan Sistem</span>
+          </button>
+
+          <button onclick="navigateAdminTo('customers')" data-admin-page="customers" class="admin-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Data Pelanggan</span>
+          </button>
+
+          <button onclick="navigateAdminTo('upgrades')" data-admin-page="upgrades" class="admin-nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <span class="flex items-center gap-3.5">
+              <i data-lucide="file-check-2" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Verifikasi Daya</span>
+            </span>
+            <span id="adminPendingBadge" class="px-2 py-0.5 rounded-full bg-[#FACC15] text-slate-900 text-[11px] font-extrabold">2</span>
+          </button>
+
+          <button onclick="navigateAdminTo('devices')" data-admin-page="devices" class="admin-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="cpu" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Node Perangkat IoT</span>
+          </button>
+
+          <button onclick="navigateAdminTo('tariff')" data-admin-page="tariff" class="admin-nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium text-teal-50/90 hover:bg-white/10 transition-all text-left">
+            <i data-lucide="sliders-horizontal" class="w-[18px] h-[18px] shrink-0"></i>
+            <span>Tarif & Sistem</span>
+          </button>
+
+          <div class="pt-3 mt-3 border-t border-white/10">
+            <button onclick="logoutUser()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-semibold text-rose-200 hover:bg-rose-500/20 hover:text-white transition-all text-left">
+              <i data-lucide="log-out" class="w-[18px] h-[18px] shrink-0"></i>
+              <span>Keluar Admin</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ADMIN MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- ADMIN TOP HEADER -->
+      <header class="sticky top-0 z-20 bg-[#EBF4F6]/90 backdrop-blur-md border-b border-[#D7E9EE] px-4 sm:px-7 py-3.5 flex items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <button onclick="toggleAdminMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-white border border-[#D4E7EC] text-[#0C4A59] hover:bg-teal-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <div class="w-11 h-11 rounded-xl bg-[#0C4A59] text-[#FACC15] flex items-center justify-center shrink-0 shadow-2xs">
+            <i id="adminHeaderIcon" data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+
+          <div class="min-w-0">
+            <h1 id="adminHeaderTitle" class="text-lg sm:text-[21px] font-extrabold text-[#0F2937] tracking-tight truncate">Ringkasan Sistem (Admin)</h1>
+            <p id="adminHeaderSubtitle" class="text-xs sm:text-[13px] text-slate-500 truncate">Pusat kendali seluruh pelanggan, node ESP32, dan verifikasi daya kWh-Ku</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#D4E7EC] shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-4 ring-green-100"></span>
+            <span class="text-xs font-bold text-[#15803D]">Gateway Aktif</span>
+          </div>
+
+          <div class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-white border border-[#D4E7EC] shadow-2xs">
+            <div class="w-8 h-8 rounded-full bg-[#0C4A59] text-[#FACC15] font-extrabold text-xs flex items-center justify-center">
+              AD
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <p class="text-xs font-bold text-slate-800">Administrator kWh-Ku</p>
+              <p class="text-[11px] text-[#2596B8] font-bold">ID: ADM-001 • Super Admin</p>
+            </div>
+            <button onclick="logoutUser()" title="Keluar ke Halaman Login" class="ml-1 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ADMIN MAIN BODY -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+
+        <!-- ADMIN SECTION 1: RINGKASAN SISTEM -->
+        <section id="admin-page-overview" class="page-section space-y-5">
+          <!-- 4 Global Admin KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex items-center gap-4">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Pelanggan</p>
+                <p id="adminKpiCustomers" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">4 Pelanggan</p>
+                <p class="text-[11px] font-bold text-[#16A34A] mt-0.5">Semua kategori terintegrasi</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex items-center gap-4">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center shrink-0">
+                <i data-lucide="zap" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Energi Jaringan</p>
+                <p class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">412,65 kWh</p>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">Akumulasi bulan November</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex items-center gap-4">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="cpu" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Node ESP32 Online</p>
+                <p class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">3 / 4 Online</p>
+                <p class="text-[11px] font-bold text-[#16A34A] mt-0.5">Uptime rata-rata 99,4%</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex items-center gap-4">
+              <div class="w-13 h-13 p-3 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="file-clock" class="w-7 h-7"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Pengajuan Daya</p>
+                <p id="adminKpiUpgrades" class="text-[22px] font-extrabold text-slate-900 tabular-nums mt-0.5">2 Menunggu</p>
+                <button onclick="navigateAdminTo('upgrades')" class="text-[11px] font-bold text-[#2596B8] hover:underline mt-0.5">Tinjau sekarang →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aggregate Chart & Category Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Konsumsi Energi Lintas Kategori Pelanggan</h3>
+                  <p class="text-xs text-slate-500">Perbandingan pemakaian mingguan (Kamar Kost, Rumah Tangga, UMKM)</p>
+                </div>
+              </div>
+              <div class="relative h-[230px]">
+                <canvas id="adminAggregateChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 pb-3 border-b border-slate-100">Distribusi Kategori</h3>
+                <div class="mt-4 space-y-3.5 text-xs">
+                  <div class="p-3 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex items-center justify-between">
+                    <span class="font-bold text-slate-700 flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#FACC15]"></span> Kamar Kost
+                    </span>
+                    <span class="font-extrabold text-slate-900">900 VA • 1 Unit</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex items-center justify-between">
+                    <span class="font-bold text-slate-700 flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#2596B8]"></span> Rumah Tangga
+                    </span>
+                    <span class="font-extrabold text-slate-900">1.300 VA • 1 Unit</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex items-center justify-between">
+                    <span class="font-bold text-slate-700 flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span> UMKM & Bisnis
+                    </span>
+                    <span class="font-extrabold text-slate-900">2.200 VA • 2 Unit</span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="navigateAdminTo('customers')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-[#0C4A59] hover:bg-[#083743] text-white text-xs font-bold transition">
+                Kelola Semua Akun Pelanggan
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN SECTION 2: DATA PELANGGAN (CRUD) -->
+        <section id="admin-page-customers" class="page-section hidden">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div class="relative w-full sm:w-80">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="customerSearchInput" oninput="renderCustomerTable()" type="text" placeholder="Cari nama, ID-Pelanggan, atau kategori..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-medium focus:outline-none focus:border-[#2596B8]" />
+              </div>
+
+              <button onclick="openCustomerModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white text-xs sm:text-sm font-bold shadow-2xs transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Tambah Pelanggan Baru</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200">
+                    <th class="pb-3 font-bold">No</th>
+                    <th class="pb-3 font-bold">Nama Pelanggan</th>
+                    <th class="pb-3 font-bold">ID-Pelanggan</th>
+                    <th class="pb-3 font-bold">Kategori</th>
+                    <th class="pb-3 font-bold">Daya (VA)</th>
+                    <th class="pb-3 font-bold">Password Login</th>
+                    <th class="pb-3 font-bold">Status</th>
+                    <th class="pb-3 font-bold text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="customerTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+              <span id="customerCountLabel">Menampilkan 1–4 dari 4 data</span>
+              <span class="text-slate-400">Pelanggan login menggunakan ID-Pelanggan & Password di atas</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN SECTION 3: VERIFIKASI TAMBAH DAYA -->
+        <section id="admin-page-upgrades" class="page-section hidden">
+          <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 sm:p-6 shadow-card">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Antrean Permohonan Penambahan Daya</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-200">
+                    <th class="pb-3 font-bold">ID Pengajuan</th>
+                    <th class="pb-3 font-bold">Pelanggan</th>
+                    <th class="pb-3 font-bold">Daya Lama → Baru</th>
+                    <th class="pb-3 font-bold">Alasan</th>
+                    <th class="pb-3 font-bold">Status</th>
+                    <th class="pb-3 font-bold text-center">Tindakan Admin</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUpgradeTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN SECTION 4: NODE PERANGKAT IOT -->
+        <section id="admin-page-devices" class="page-section hidden">
+          <div id="adminDevicesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ADMIN SECTION 5: PENGATURAN TARIF & SISTEM -->
+        <section id="admin-page-tariff" class="page-section hidden">
+          <div class="max-w-xl bg-white rounded-2xl border border-[#DCECEF] p-6 shadow-card space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Konfigurasi Tarif Dasar Listrik (Global)</h3>
+            <p class="text-xs text-slate-500">Perubahan tarif dasar Rp/kWh akan langsung diterapkan pada perhitungan estimasi tagihan seluruh kategori pelanggan.</p>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarif per kWh (Rupiah)</label>
+              <input id="adminTariffInput" type="number" value="605" min="100" step="5" class="w-full px-4 py-2.5 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#2596B8]" />
+            </div>
+            <button onclick="saveGlobalTariff()" class="px-5 py-2.5 rounded-xl bg-[#2596B8] hover:bg-[#1D7E9C] text-white text-xs sm:text-sm font-bold transition">
+              Simpan Tarif Global
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- UNIVERSAL INTERACTIVE MODAL                                             -->
+  <!-- ======================================================================= -->
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-[#DCECEF] shadow-2xl max-w-md w-full p-6 animate-[fadeSlideIn_0.2s_ease-out]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Detail</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="mt-4 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC: UNIFIED AUTH + SEPARATED CUSTOMER & ADMIN DASHBOARDS  -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. GLOBAL DATABASE (CUSTOMERS + ADMIN)
+    let globalTariffPerKwh = 605;
+
+    let accountsDatabase = [
+      {
+        id: 'PLG-001',
+        password: '123456',
+        role: 'customer',
+        name: 'Denis Rohmansyah',
+        initials: 'DR',
+        category: 'Kamar Kost',
+        power: '900 VA',
+        deviceId: 'ESP32-001',
+        ip: '192.168.1.42',
+        status: 'Aktif',
+        monthlyKwh: 36.842,
+        currentWatt: 128.6,
+        totalKwh: 1284.000,
+        loadDesc: 'Beban aktif kamar kost'
+      },
+      {
+        id: 'PLG-002',
+        password: '123456',
+        role: 'customer',
+        name: 'M. Abdul Rasyid',
+        initials: 'MA',
+        category: 'Rumah Tangga',
+        power: '1.300 VA',
+        deviceId: 'ESP32-002',
+        ip: '192.168.1.43',
+        status: 'Aktif',
+        monthlyKwh: 112.450,
+        currentWatt: 342.4,
+        totalKwh: 3412.500,
+        loadDesc: 'Beban aktif hunian rumah tangga'
+      },
+      {
+        id: 'PLG-003',
+        password: '123456',
+        role: 'customer',
+        name: 'Rizky Pratama',
+        initials: 'RP',
+        category: 'UMKM & Bisnis',
+        power: '2.200 VA',
+        deviceId: 'ESP32-003',
+        ip: '192.168.1.44',
+        status: 'Aktif',
+        monthlyKwh: 263.358,
+        currentWatt: 785.2,
+        totalKwh: 8920.120,
+        loadDesc: 'Beban aktif gerai & operasional UMKM'
+      },
+      {
+        id: 'PLG-004',
+        password: '123456',
+        role: 'customer',
+        name: 'Ahmad Fauzi',
+        initials: 'AF',
+        category: 'Gedung & Kampus',
+        power: '3.500 VA',
+        deviceId: 'ESP32-004',
+        ip: '192.168.1.45',
+        status: 'Nonaktif',
+        monthlyKwh: 0.000,
+        currentWatt: 0.0,
+        totalKwh: 14210.800,
+        loadDesc: 'Meter dalam mode standby'
+      },
+      {
+        id: 'ADM-001',
+        password: 'admin123',
+        role: 'admin',
+        name: 'Administrator kWh-Ku',
+        initials: 'AD',
+        category: 'Super Admin',
+        power: 'All Grid',
+        status: 'Aktif'
+      }
+    ];
+
+    let powerUpgradeRequests = [
+      {
+        reqId: 'REQ-101',
+        customerId: 'PLG-001',
+        customerName: 'Denis Rohmansyah',
+        fromPower: '900 VA',
+        toPower: '1.300 VA',
+        reason: 'Penambahan perangkat elektronik (laptop, printer, dan AC) untuk kebutuhan operasional harian.',
+        status: 'Menunggu'
+      },
+      {
+        reqId: 'REQ-102',
+        customerId: 'PLG-003',
+        customerName: 'Rizky Pratama',
+        fromPower: '2.200 VA',
+        toPower: '3.500 VA',
+        reason: 'Penambahan mesin pendingin usaha UMKM.',
+        status: 'Menunggu'
+      }
+    ];
+
+    let currentUser = null;
+
+    // 2. LOGIN & LOGOUT HANDLERS
+    function fillDemoAccount(id, pass) {
+      document.getElementById('loginCustomerId').value = id;
+      document.getElementById('loginPassword').value = pass;
+      hideLoginError();
+      showToast(`Kredensial demo ${id} diisikan. Klik "Masuk Sekarang".`);
+    }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('loginPassword');
+      const eyeIcon = document.getElementById('passwordEyeIcon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        passInput.type = 'password';
+        eyeIcon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById('loginErrorBox');
+      document.getElementById('loginErrorText').textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      document.getElementById('loginErrorBox').classList.add('hidden');
+    }
+
+    function openForgotPasswordModal() {
+      openModal('Bantuan Reset Password', `
+        <div class="space-y-3 text-xs leading-relaxed">
+          <p class="text-slate-600">Demi keamanan perangkat meter pintar <strong>kWh-Ku</strong>, pengaturan ulang kata sandi dilakukan melalui verifikasi Administrator pengelola properti.</p>
+          <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] space-y-1.5">
+            <p class="font-bold text-slate-800">Kontak Layanan Pengelola:</p>
+            <p class="text-slate-600">• WhatsApp Admin: <strong class="text-[#0C4A59]">+62 812-3456-7890</strong></p>
+            <p class="text-slate-600">• Email Support: <strong class="text-[#0C4A59]">support@kwh-ku.id</strong></p>
+          </div>
+          <p class="text-slate-500">Sertakan <strong>ID-Pelanggan</strong> Anda (contoh: PLG-001) saat menghubungi admin.</p>
+          <div class="pt-2 flex justify-end">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#2596B8] text-white font-bold">Mengerti</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('loginCustomerId').value.trim().toUpperCase();
+      const inputPass = document.getElementById('loginPassword').value;
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const btnText = document.getElementById('loginBtnText');
+
+      // Loading feedback
+      submitBtn.disabled = true;
+      btnText.textContent = 'Memverifikasi Akun...';
+
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        btnText.textContent = 'Masuk Sekarang';
+
+        const matchedAccount = accountsDatabase.find(
+          acc => acc.id.toUpperCase() === inputId && acc.password === inputPass
+        );
+
+        if (!matchedAccount) {
+          showLoginError('ID-Pelanggan atau Password salah. Silakan gunakan akun demo atau periksa kembali data Anda.');
+          return;
+        }
+
+        if (matchedAccount.status === 'Nonaktif') {
+          showLoginError(`Akun ${matchedAccount.id} (${matchedAccount.name}) sedang berstatus Nonaktif. Hubungi Administrator.`);
+          return;
+        }
+
+        currentUser = matchedAccount;
+        hideLoginError();
+
+        if (matchedAccount.role === 'admin') {
+          enterAdminDashboard(matchedAccount);
+        } else {
+          enterCustomerDashboard(matchedAccount);
+        }
+      }, 380);
+    }
+
+    function enterCustomerDashboard(user) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminAppView').classList.add('hidden');
+      document.getElementById('customerAppView').classList.remove('hidden');
+
+      // Populate Customer Profile & Personal Metrics
+      const firstName = user.name.split(' ')[0];
+      const estBill = Math.round(user.monthlyKwh * globalTariffPerKwh);
+
+      document.getElementById('custAvatarInitials').textContent = user.initials;
+      document.getElementById('custHeaderName').textContent = user.name;
+      document.getElementById('custHeaderMeta').textContent = `${user.category} • ${user.power}`;
+      document.getElementById('custDropdownName').textContent = user.name;
+      document.getElementById('custDropdownId').textContent = `ID: ${user.id} • ${user.category}`;
+
+      document.getElementById('custBannerBadge').textContent = `ID: ${user.id} • Kategori: ${user.category}`;
+      document.getElementById('custBannerPowerBadge').textContent = `Kapasitas ${user.power}`;
+      document.getElementById('custWelcomeHeadline').textContent = `Selamat datang kembali, ${firstName}!`;
+
+      document.getElementById('kpiBiaya').textContent = `Rp ${estBill.toLocaleString('id-ID')}`;
+      document.getElementById('kpiEnergi').textContent = `${user.monthlyKwh.toFixed(3).replace('.', ',')} kWh`;
+      document.getElementById('kpiDaya').textContent = `${user.currentWatt.toFixed(1).replace('.', ',')} W`;
+      document.getElementById('kpiDayaSub').textContent = user.loadDesc;
+      document.getElementById('kpiEstimasi').textContent = `Rp ${estBill.toLocaleString('id-ID')}`;
+      document.getElementById('kpiTariffText').textContent = `Rp ${globalTariffPerKwh.toLocaleString('id-ID')},00 / kWh`;
+
+      document.getElementById('custDeviceNodeId').textContent = user.deviceId;
+      document.getElementById('custDeviceIp').textContent = user.ip;
+      document.getElementById('techDeviceNodeId').textContent = user.deviceId;
+      document.getElementById('notifDeviceTitle').textContent = `Perangkat ${user.deviceId} Terhubung`;
+      document.getElementById('pzemTotalEnergy').textContent = `${user.totalKwh.toLocaleString('id-ID', { minimumFractionDigits: 3 })} kWh`;
+      document.getElementById('techTotalEnergy').textContent = `${user.totalKwh.toLocaleString('id-ID', { minimumFractionDigits: 3 })} kWh`;
+      document.getElementById('relaySubtitleLoc').textContent = `Kontrol beban listrik ${user.category} (${user.id})`;
+
+      // Pre-fill Power Upgrade form
+      document.getElementById('upgradeCustomerInput').value = `${user.name} (${user.id})`;
+      document.getElementById('upgradeCurrentPowerInput').value = user.power;
+
+      // Update History Recap & Table for this customer
+      document.getElementById('recapTotalEnergy').textContent = `${user.monthlyKwh.toFixed(3).replace('.', ',')} kWh`;
+      document.getElementById('recapTotalCost').textContent = `Rp ${estBill.toLocaleString('id-ID')}`;
+      document.getElementById('recapDailyAvg').textContent = `${(user.monthlyKwh / 26).toFixed(3).replace('.', ',')} kWh`;
+
+      navigateTo('dashboard');
+      filterHistoryTable();
+      renderCalendar();
+      lucide.createIcons();
+      showToast(`Selamat datang, ${user.name} (${user.category})`);
+    }
+
+    function enterAdminDashboard(adminUser) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('customerAppView').classList.add('hidden');
+      document.getElementById('adminAppView').classList.remove('hidden');
+
+      renderCustomerTable();
+      renderAdminUpgradeTable();
+      renderAdminDevicesGrid();
+      initAdminChart();
+      navigateAdminTo('overview');
+      lucide.createIcons();
+      showToast('Login berhasil! Masuk ke Dashboard Administrator.');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      document.getElementById('customerAppView').classList.add('hidden');
+      document.getElementById('adminAppView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('profileDropdown').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      lucide.createIcons();
+      showToast('Anda telah keluar dari sesi kWh-Ku.');
+    }
+
+    // 3. CUSTOMER NAVIGATION CONTROLLER
+    const PAGE_META = {
+      dashboard: {
+        title: 'Dashboard',
+        subtitle: 'Ringkasan pemakaian energi listrik dan kondisi perangkat secara real-time',
+        icon: 'home'
+      },
+      kalender: {
+        title: 'Kalender Pemakaian',
+        subtitle: 'Lihat konsumsi energi harian dalam bentuk kalender',
+        icon: 'calendar-days'
+      },
+      riwayat: {
+        title: 'Riwayat Penggunaan',
+        subtitle: 'Data historis konsumsi energi dan estimasi biaya',
+        icon: 'history'
+      },
+      monitoring: {
+        title: 'Monitoring Teknis',
+        subtitle: 'Monitoring detail perangkat, sensor, dan kualitas data',
+        icon: 'activity'
+      },
+      relay: {
+        title: 'Kontrol Relay',
+        subtitle: 'Pengendalian relay listrik properti terdaftar',
+        icon: 'power'
+      },
+      alarm: {
+        title: 'Pengaturan Alarm',
+        subtitle: 'Konfigurasi ambang batas dan notifikasi',
+        icon: 'bell-ring'
+      },
+      daya: {
+        title: 'Pengajuan Penambahan Daya',
+        subtitle: 'Formulir pengajuan peningkatan kapasitas daya listrik',
+        icon: 'file-plus-2'
+      }
+    };
+
+    let liveSimEnabled = true;
+    let relayMode = 'AUTO';
+    let relayState = true;
+    let selectedCalendarDay = 16;
+    let calendarMonthIndex = 10;
+    let calendarYear = 2026;
+
+    const dailyUsageNov2026 = {
+      1: 1.120, 2: 1.085, 3: 1.240, 4: 1.195, 5: 1.310, 6: 1.420, 7: 1.290,
+      8: 1.150, 9: 1.210, 10: 1.340, 11: 1.275, 12: 1.180, 13: 1.225, 14: 1.390,
+      15: 1.315, 16: 1.376, 17: 1.248, 18: 1.198, 19: 1.265, 20: 1.330, 21: 1.309,
+      22: 1.412, 23: 1.376, 24: 1.192, 25: 1.284, 26: 1.210, 27: 1.250, 28: 1.320,
+      29: 1.190, 30: 1.230
+    };
+
+    const baseHistoryRecords = [
+      { no: 1, date: '26 Nov 2026', kwhMult: 1.0, status: 'Berjalan' },
+      { no: 2, date: '25 Nov 2026', kwhMult: 1.05, status: 'Selesai' },
+      { no: 3, date: '24 Nov 2026', kwhMult: 0.94, status: 'Selesai' },
+      { no: 4, date: '23 Nov 2026', kwhMult: 1.08, status: 'Selesai' },
+      { no: 5, date: '22 Nov 2026', kwhMult: 1.12, status: 'Selesai' },
+      { no: 6, date: '21 Nov 2026', kwhMult: 1.02, status: 'Selesai' },
+      { no: 7, date: '20 Nov 2026', kwhMult: 1.04, status: 'Selesai' },
+      { no: 8, date: '19 Nov 2026', kwhMult: 0.98, status: 'Selesai' },
+    ];
+
+    const defaultAlarms = [
+      { id: 'tegangan', name: 'Tegangan', active: true, threshold: '198 - 242 V', icon: 'zap' },
+      { id: 'arus', name: 'Arus', active: true, threshold: '> 4,00 A', icon: 'activity' },
+      { id: 'daya', name: 'Daya', active: true, threshold: '> 800 W', icon: 'gauge' },
+      { id: 'energi', name: 'Energi (Harian)', active: true, threshold: '> 10,000 kWh', icon: 'battery-charging' },
+      { id: 'suhu', name: 'Suhu', active: true, threshold: '> 35,0 °C', icon: 'thermometer' },
+      { id: 'kelembapan', name: 'Kelembapan', active: false, threshold: '> 70,0 %', icon: 'droplets' },
+    ];
+    let alarmSettings = JSON.parse(JSON.stringify(defaultAlarms));
+
+    function navigateTo(pageId) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.page === pageId) {
+          btn.classList.add('nav-item-active');
+        } else {
+          btn.classList.remove('nav-item-active');
+        }
+      });
+
+      document.querySelectorAll('#customerAppView .page-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSection = document.getElementById(`page-${pageId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      const meta = PAGE_META[pageId];
+      document.getElementById('headerTitle').textContent = meta.title;
+      document.getElementById('headerSubtitle').textContent = meta.subtitle;
+      const headerIconEl = document.getElementById('headerIcon');
+      headerIconEl.setAttribute('data-lucide', meta.icon);
+      lucide.createIcons();
+
+      toggleMobileSidebar(false);
+
+      if (pageId === 'dashboard' && dashboardChart) dashboardChart.resize();
+      if (pageId === 'monitoring') {
+        if (techPowerChart) techPowerChart.resize();
+        if (techTempChart) techTempChart.resize();
+      }
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // 4. ADMIN NAVIGATION & FEATURES
+    const ADMIN_PAGE_META = {
+      overview: {
+        title: 'Ringkasan Sistem (Admin)',
+        subtitle: 'Pusat kendali seluruh pelanggan, node ESP32, dan verifikasi daya kWh-Ku',
+        icon: 'layout-dashboard'
+      },
+      customers: {
+        title: 'Data Pelanggan (Admin)',
+        subtitle: 'Kelola akun ID-Pelanggan, kategori properti, kapasitas VA, dan password login',
+        icon: 'users'
+      },
+      upgrades: {
+        title: 'Verifikasi Penambahan Daya',
+        subtitle: 'Persetujuan permohonan peningkatan kapasitas daya listrik pelanggan',
+        icon: 'file-check-2'
+      },
+      devices: {
+        title: 'Node Perangkat IoT',
+        subtitle: 'Pemantauan kesehatan modul ESP32 dan sensor PZEM-004T seluruh pelanggan',
+        icon: 'cpu'
+      },
+      tariff: {
+        title: 'Pengaturan Tarif & Sistem',
+        subtitle: 'Konfigurasi tarif dasar listrik per kWh untuk seluruh kategori pelanggan',
+        icon: 'sliders-horizontal'
+      }
+    };
+
+    function navigateAdminTo(pageId) {
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        if (btn.dataset.adminPage === pageId) {
+          btn.classList.add('nav-item-active');
+        } else {
+          btn.classList.remove('nav-item-active');
+        }
+      });
+
+      document.querySelectorAll('#adminAppView .page-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`admin-page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      const meta = ADMIN_PAGE_META[pageId];
+      document.getElementById('adminHeaderTitle').textContent = meta.title;
+      document.getElementById('adminHeaderSubtitle').textContent = meta.subtitle;
+      document.getElementById('adminHeaderIcon').setAttribute('data-lucide', meta.icon);
+      lucide.createIcons();
+
+      toggleAdminMobileSidebar(false);
+      if (pageId === 'overview' && adminAggregateChart) adminAggregateChart.resize();
+    }
+
+    function toggleAdminMobileSidebar(open) {
+      const sidebar = document.getElementById('adminSidebar');
+      const backdrop = document.getElementById('adminSidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderCustomerTable() {
+      const query = (document.getElementById('customerSearchInput')?.value || '').toLowerCase();
+      const tbody = document.getElementById('customerTableBody');
+      if (!tbody) return;
+
+      const customerList = accountsDatabase.filter(acc => acc.role === 'customer');
+      const filtered = customerList.filter(c =>
+        c.name.toLowerCase().includes(query) ||
+        c.id.toLowerCase().includes(query) ||
+        c.category.toLowerCase().includes(query)
+      );
+
+      tbody.innerHTML = filtered.map((c, idx) => `
+        <tr class="hover:bg-[#F8FCFD] transition">
+          <td class="py-3.5 font-semibold text-slate-500">${idx + 1}</td>
+          <td class="py-3.5 font-bold text-slate-900">${c.name}</td>
+          <td class="py-3.5 font-extrabold text-[#0C4A59] tabular-nums">${c.id}</td>
+          <td class="py-3.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#EBF4F6] text-[#0C4A59] text-[11px] font-bold">${c.category}</span>
+          </td>
+          <td class="py-3.5 font-extrabold text-slate-800 tabular-nums">${c.power}</td>
+          <td class="py-3.5 font-mono text-xs text-slate-600">${c.password}</td>
+          <td class="py-3.5">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold ${c.status === 'Aktif' ? 'bg-[#16A34A] text-white' : 'bg-[#FACC15] text-slate-900'}">
+              ${c.status}
+            </span>
+          </td>
+          <td class="py-3.5 text-center">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openCustomerModal('${c.id}')" class="p-1.5 rounded-lg text-[#2596B8] hover:bg-cyan-50 transition" title="Edit Pelanggan">
+                <i data-lucide="square-pen" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteCustomer('${c.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition" title="Hapus Pelanggan">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('customerCountLabel').textContent = `Menampilkan 1–${filtered.length} dari ${customerList.length} pelanggan`;
+      const adminKpiCust = document.getElementById('adminKpiCustomers');
+      if (adminKpiCust) adminKpiCust.textContent = `${customerList.length} Pelanggan`;
+      lucide.createIcons();
+    }
+
+    function openCustomerModal(editId = null) {
+      const existing = editId ? accountsDatabase.find(c => c.id === editId) : null;
+      const custCount = accountsDatabase.filter(a => a.role === 'customer').length;
+      const nextId = `PLG-00${custCount + 1}`;
+
+      openModal(existing ? 'Edit Data Pelanggan' : 'Tambah Pelanggan Baru', `
+        <form onsubmit="saveCustomerForm(event, '${editId || ''}')" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ID-Pelanggan</label>
+              <input id="custIdInput" type="text" value="${existing ? existing.id : nextId}" readonly class="w-full px-3.5 py-2 rounded-xl border border-[#DCECEF] bg-slate-100 text-xs font-extrabold text-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Password Login</label>
+              <input id="custPassInput" type="text" required value="${existing ? existing.password : '123456'}" class="w-full px-3.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-bold text-slate-900 focus:outline-none focus:border-[#2596B8]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pelanggan / Properti</label>
+            <input id="custNameInput" type="text" required value="${existing ? existing.name : ''}" placeholder="Masukkan nama lengkap..." class="w-full px-3.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#2596B8]" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+              <select id="custCatInput" class="w-full px-2.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-bold text-slate-800">
+                <option ${existing?.category === 'Kamar Kost' ? 'selected' : ''}>Kamar Kost</option>
+                <option ${existing?.category === 'Rumah Tangga' ? 'selected' : ''}>Rumah Tangga</option>
+                <option ${existing?.category === 'UMKM & Bisnis' ? 'selected' : ''}>UMKM & Bisnis</option>
+                <option ${existing?.category === 'Gedung & Kampus' ? 'selected' : ''}>Gedung & Kampus</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Daya (VA)</label>
+              <select id="custPowerInput" class="w-full px-2.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-bold text-slate-800">
+                <option ${existing?.power === '900 VA' ? 'selected' : ''}>900 VA</option>
+                <option ${existing?.power === '1.300 VA' ? 'selected' : ''}>1.300 VA</option>
+                <option ${existing?.power === '2.200 VA' ? 'selected' : ''}>2.200 VA</option>
+                <option ${existing?.power === '3.500 VA' ? 'selected' : ''}>3.500 VA</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
+              <select id="custStatusInput" class="w-full px-2.5 py-2 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-xs font-bold text-slate-800">
+                <option ${existing?.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                <option ${existing?.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2596B8] text-white text-xs font-bold">Simpan Pelanggan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCustomerForm(e, editId) {
+      e.preventDefault();
+      const id = document.getElementById('custIdInput').value;
+      const password = document.getElementById('custPassInput').value.trim();
+      const name = document.getElementById('custNameInput').value.trim();
+      const category = document.getElementById('custCatInput').value;
+      const power = document.getElementById('custPowerInput').value;
+      const status = document.getElementById('custStatusInput').value;
+      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+      if (editId) {
+        const idx = accountsDatabase.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          accountsDatabase[idx] = { ...accountsDatabase[idx], name, initials, password, category, power, status };
+        }
+        showToast(`Data pelanggan ${name} (${id}) diperbarui.`);
+      } else {
+        accountsDatabase.push({
+          id,
+          password,
+          role: 'customer',
+          name,
+          initials,
+          category,
+          power,
+          deviceId: `ESP32-00${accountsDatabase.length}`,
+          ip: `192.168.1.${41 + accountsDatabase.length}`,
+          status,
+          monthlyKwh: 45.200,
+          currentWatt: 165.0,
+          totalKwh: 520.000,
+          loadDesc: `Beban aktif ${category.toLowerCase()}`
+        });
+        showToast(`Pelanggan ${name} (${id}) berhasil ditambahkan.`);
+      }
+      renderCustomerTable();
+      renderAdminDevicesGrid();
+      closeModal();
+    }
+
+    function deleteCustomer(id) {
+      accountsDatabase = accountsDatabase.filter(c => c.id !== id);
+      renderCustomerTable();
+      renderAdminDevicesGrid();
+      showToast(`Akun pelanggan ${id} telah dihapus.`);
+    }
+
+    function renderAdminUpgradeTable() {
+      const tbody = document.getElementById('adminUpgradeTableBody');
+      if (!tbody) return;
+
+      const pendingCount = powerUpgradeRequests.filter(r => r.status === 'Menunggu').length;
+      document.getElementById('adminPendingBadge').textContent = pendingCount;
+      document.getElementById('adminKpiUpgrades').textContent = `${pendingCount} Menunggu`;
+
+      tbody.innerHTML = powerUpgradeRequests.map(req => `
+        <tr class="hover:bg-[#F8FCFD]">
+          <td class="py-3.5 font-extrabold text-slate-700">${req.reqId}</td>
+          <td class="py-3.5">
+            <p class="font-bold text-slate-900">${req.customerName}</p>
+            <p class="text-[11px] text-slate-500">${req.customerId}</p>
+          </td>
+          <td class="py-3.5 font-extrabold text-[#0C4A59]">${req.fromPower} → ${req.toPower}</td>
+          <td class="py-3.5 text-xs text-slate-600 max-w-xs">${req.reason}</td>
+          <td class="py-3.5">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold ${
+              req.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' :
+              req.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'
+            }">${req.status}</span>
+          </td>
+          <td class="py-3.5 text-center">
+            ${req.status === 'Menunggu' ? `
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="processUpgradeRequest('${req.reqId}', 'Disetujui')" class="px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-emerald-700 text-white text-xs font-bold transition">Setujui</button>
+                <button onclick="processUpgradeRequest('${req.reqId}', 'Ditolak')" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">Tolak</button>
+              </div>
+            ` : `<span class="text-xs text-slate-400 font-semibold">Selesai diproses</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function processUpgradeRequest(reqId, decision) {
+      const req = powerUpgradeRequests.find(r => r.reqId === reqId);
+      if (!req) return;
+      req.status = decision;
+
+      if (decision === 'Disetujui') {
+        const cust = accountsDatabase.find(c => c.id === req.customerId);
+        if (cust) cust.power = req.toPower;
+        renderCustomerTable();
+      }
+      renderAdminUpgradeTable();
+      showToast(`Pengajuan ${reqId} (${req.customerName}) telah ${decision.toLowerCase()}.`);
+    }
+
+    function renderAdminDevicesGrid() {
+      const grid = document.getElementById('adminDevicesGrid');
+      if (!grid) return;
+      const customers = accountsDatabase.filter(a => a.role === 'customer');
+      grid.innerHTML = customers.map(c => `
+        <div class="bg-white rounded-2xl border border-[#DCECEF] p-5 shadow-card flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#E0F2F7] text-[#0E7490] flex items-center justify-center shrink-0">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-extrabold text-slate-900">${c.deviceId}</h4>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${c.id}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">${c.name} • <strong>${c.category}</strong> (${c.power})</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">IP: ${c.ip} • Beban: ${c.currentWatt} W</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold ${c.status === 'Aktif' ? 'bg-[#16A34A] text-white' : 'bg-slate-300 text-slate-700'}">
+            ${c.status === 'Aktif' ? 'Online' : 'Offline'}
+          </span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function saveGlobalTariff() {
+      const val = parseInt(document.getElementById('adminTariffInput').value, 10);
+      if (val && val > 0) {
+        globalTariffPerKwh = val;
+        showToast(`Tarif dasar listrik diperbarui menjadi Rp ${globalTariffPerKwh.toLocaleString('id-ID')}/kWh.`);
+      }
+    }
+
+    // 5. CHARTS INITIALIZATION
+    let dashboardChart = null;
+    let techPowerChart = null;
+    let techTempChart = null;
+    let adminAggregateChart = null;
+
+    const chartDatasets = {
+      hari: {
+        labels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+        data: [0.35, 0.28, 0.42, 0.65, 0.82, 0.76, 1.15, 1.28]
+      },
+      minggu: {
+        labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+        data: [1.18, 1.32, 1.25, 1.41, 1.38, 1.52, 1.28]
+      },
+      bulan: {
+        labels: ['1', '4', '7', '10', '13', '16', '19', '22', '25', '28'],
+        data: [0.52, 0.74, 0.68, 1.08, 0.94, 1.48, 1.22, 1.72, 2.28, 2.06]
+      }
+    };
+
+    function initCharts() {
+      const ctxDash = document.getElementById('dashboardEnergyChart').getContext('2d');
+      const gradientDash = ctxDash.createLinearGradient(0, 0, 0, 220);
+      gradientDash.addColorStop(0, 'rgba(37, 150, 184, 0.36)');
+      gradientDash.addColorStop(1, 'rgba(37, 150, 184, 0.02)');
+
+      dashboardChart = new Chart(ctxDash, {
+        type: 'line',
+        data: {
+          labels: chartDatasets.bulan.labels,
+          datasets: [{
+            label: 'Energi (kWh)',
+            data: chartDatasets.bulan.data,
+            borderColor: '#2596B8',
+            backgroundColor: gradientDash,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#2596B8',
+            pointBorderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0C4A59',
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => ` ${ctx.parsed.y.toFixed(2).replace('.', ',')} kWh`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11, weight: '600' } } },
+            y: {
+              min: 0,
+              max: 2.5,
+              ticks: {
+                stepSize: 0.5,
+                color: '#64748B',
+                font: { size: 11, weight: '600' },
+                callback: (val) => val.toFixed(1).replace('.', ',')
+              },
+              grid: { color: '#EEF5F7' }
+            }
+          }
+        }
+      });
+
+      const ctxPower = document.getElementById('techPowerChart').getContext('2d');
+      const gradPower = ctxPower.createLinearGradient(0, 0, 0, 200);
+      gradPower.addColorStop(0, 'rgba(37, 150, 184, 0.35)');
+      gradPower.addColorStop(1, 'rgba(37, 150, 184, 0.02)');
+
+      techPowerChart = new Chart(ctxPower, {
+        type: 'line',
+        data: {
+          labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+          datasets: [{
+            label: 'Daya (W)',
+            data: [82, 74, 118, 145, 134, 128.6],
+            borderColor: '#2596B8',
+            backgroundColor: gradPower,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#2596B8'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } },
+            y: { min: 0, max: 200, grid: { color: '#EEF5F7' }, ticks: { color: '#64748B', font: { size: 11 } } }
+          }
+        }
+      });
+
+      const ctxTemp = document.getElementById('techTempChart').getContext('2d');
+      const gradTemp = ctxTemp.createLinearGradient(0, 0, 0, 200);
+      gradTemp.addColorStop(0, 'rgba(20, 184, 166, 0.30)');
+      gradTemp.addColorStop(1, 'rgba(20, 184, 166, 0.02)');
+
+      techTempChart = new Chart(ctxTemp, {
+        type: 'line',
+        data: {
+          labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+          datasets: [{
+            label: 'Suhu (°C)',
+            data: [27.2, 26.8, 28.4, 31.2, 30.1, 29.4],
+            borderColor: '#0D9488',
+            backgroundColor: gradTemp,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#0D9488'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } },
+            y: { min: 24, max: 34, grid: { color: '#EEF5F7' }, ticks: { color: '#64748B', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function initAdminChart() {
+      const canvas = document.getElementById('adminAggregateChart');
+      if (!canvas || adminAggregateChart) return;
+      const ctx = canvas.getContext('2d');
+      adminAggregateChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+          datasets: [
+            {
+              label: 'Kamar Kost (kWh)',
+              data: [1.2, 1.3, 1.25, 1.4, 1.35, 1.5, 1.3],
+              backgroundColor: '#FACC15',
+              borderRadius: 6
+            },
+            {
+              label: 'Rumah Tangga (kWh)',
+              data: [3.8, 4.1, 3.9, 4.4, 4.2, 4.8, 4.5],
+              backgroundColor: '#2596B8',
+              borderRadius: 6
+            },
+            {
+              label: 'UMKM & Bisnis (kWh)',
+              data: [9.4, 10.2, 9.8, 11.1, 10.8, 8.2, 6.5],
+              backgroundColor: '#0C4A59',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: '#EEF5F7' } }
+          }
+        }
+      });
+    }
+
+    function switchDashboardChart(period) {
+      document.querySelectorAll('.chart-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#2596B8]', 'text-white', 'shadow-xs');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`btnChart${period.charAt(0).toUpperCase() + period.slice(1)}`);
+      activeBtn.classList.add('bg-[#2596B8]', 'text-white', 'shadow-xs');
+      activeBtn.classList.remove('text-slate-600');
+
+      const ds = chartDatasets[period];
+      dashboardChart.data.labels = ds.labels;
+      dashboardChart.data.datasets[0].data = ds.data;
+      dashboardChart.options.scales.y.max = period === 'hari' ? 1.6 : (period === 'minggu' ? 2.0 : 2.5);
+      dashboardChart.update();
+    }
+
+    // 6. CALENDAR PAGE LOGIC
+    const monthNamesID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      if (!grid) return;
+      document.getElementById('calendarMonthTitle').textContent = `${monthNamesID[calendarMonthIndex]} ${calendarYear}`;
+
+      const firstDay = new Date(calendarYear, calendarMonthIndex, 1).getDay();
+      const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(calendarYear, calendarMonthIndex + 1, 0).getDate();
+      const prevMonthDays = new Date(calendarYear, calendarMonthIndex, 0).getDate();
+
+      let html = '';
+      for (let i = startOffset - 1; i >= 0; i--) {
+        html += `<div class="h-12 sm:h-14 rounded-xl flex items-center justify-center text-xs text-slate-300 font-medium">${prevMonthDays - i}</div>`;
+      }
+
+      const scaleFactor = currentUser ? (currentUser.monthlyKwh / 36.842) : 1;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const baseKwh = dailyUsageNov2026[day] || (1.1 + ((day * 7) % 35) / 100);
+        const kwh = baseKwh * scaleFactor;
+        const isSelected = day === selectedCalendarDay;
+        const activeClasses = isSelected
+          ? 'bg-[#DDF3F8] border-2 border-[#2596B8] text-[#0C4A59] shadow-2xs'
+          : 'bg-[#F8FCFD] border border-[#E5F1F4] hover:border-[#9AD0DF] text-slate-800';
+
+        html += `
+          <button onclick="selectCalendarDate(${day})" class="h-12 sm:h-14 rounded-xl ${activeClasses} flex flex-col items-center justify-center transition cursor-pointer">
+            <span class="text-xs sm:text-sm font-extrabold tabular-nums">${day}</span>
+            <span class="text-[10px] font-semibold text-[#2596B8] tabular-nums hidden sm:block">${kwh.toFixed(2).replace('.', ',')}</span>
+          </button>
+        `;
+      }
+
+      const totalCells = startOffset + daysInMonth;
+      const trailing = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let j = 1; j <= trailing; j++) {
+        html += `<div class="h-12 sm:h-14 rounded-xl flex items-center justify-center text-xs text-slate-300 font-medium">${j}</div>`;
+      }
+
+      grid.innerHTML = html;
+      updateCalendarSummary();
+    }
+
+    function selectCalendarDate(day) {
+      selectedCalendarDay = day;
+      renderCalendar();
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarMonthIndex += delta;
+      if (calendarMonthIndex < 0) {
+        calendarMonthIndex = 11;
+        calendarYear--;
+      } else if (calendarMonthIndex > 11) {
+        calendarMonthIndex = 0;
+        calendarYear++;
+      }
+      selectedCalendarDay = 16;
+      renderCalendar();
+    }
+
+    function updateCalendarSummary() {
+      const scaleFactor = currentUser ? (currentUser.monthlyKwh / 36.842) : 1;
+      const kwh = (dailyUsageNov2026[selectedCalendarDay] || 1.250) * scaleFactor;
+      const cost = Math.round(kwh * globalTariffPerKwh);
+      const avgPower = ((kwh * 1000) / 24).toFixed(1).replace('.', ',');
+
+      document.getElementById('selectedDateLabel').textContent = `${selectedCalendarDay} ${monthNamesID[calendarMonthIndex]} ${calendarYear}`;
+      document.getElementById('calDetailEnergy').textContent = `${kwh.toFixed(3).replace('.', ',')} kWh`;
+      document.getElementById('calDetailCost').textContent = `Rp ${cost.toLocaleString('id-ID')}`;
+      document.getElementById('calDetailPower').textContent = `${avgPower} W`;
+    }
+
+    function openCalendarDayDetail() {
+      const dateStr = document.getElementById('selectedDateLabel').textContent;
+      const energyStr = document.getElementById('calDetailEnergy').textContent;
+      const costStr = document.getElementById('calDetailCost').textContent;
+      openHourlyDetailModal(dateStr, energyStr.replace(' kWh', ''), costStr.replace('Rp ', ''));
+    }
+
+    // 7. RIWAYAT PENGGUNAAN TABLE & CSV EXPORT
+    function getCustomerHistoryList() {
+      const custName = currentUser ? currentUser.name : 'Denis Rohmansyah';
+      const scale = currentUser ? (currentUser.monthlyKwh / 36.842) : 1;
+      return baseHistoryRecords.map(r => {
+        const kwhVal = 1.284 * r.kwhMult * scale;
+        const costVal = Math.round(kwhVal * globalTariffPerKwh);
+        return {
+          no: r.no,
+          date: r.date,
+          customer: custName,
+          energy: kwhVal.toFixed(3).replace('.', ','),
+          cost: costVal.toLocaleString('id-ID'),
+          status: r.status
+        };
+      });
+    }
+
+    function filterHistoryTable() {
+      const query = (document.getElementById('historySearchInput')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('historyStatusFilter')?.value || 'all';
+      const tbody = document.getElementById('historyTableBody');
+      if (!tbody) return;
+
+      const records = getCustomerHistoryList().filter(r => {
+        const matchesQuery = r.customer.toLowerCase().includes(query) || r.date.toLowerCase().includes(query);
+        const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
+        return matchesQuery && matchesStatus;
+      });
+
+      tbody.innerHTML = records.map(r => `
+        <tr class="hover:bg-[#F4FAFB] transition">
+          <td class="py-3 font-semibold text-slate-500">${r.no}</td>
+          <td class="py-3 font-semibold text-slate-800">${r.date}</td>
+          <td class="py-3 font-medium text-slate-700">${r.customer}</td>
+          <td class="py-3 font-extrabold text-slate-900 text-right">${r.energy}</td>
+          <td class="py-3 font-bold text-slate-800 text-right">${r.cost}</td>
+          <td class="py-3 text-center">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold ${r.status === 'Selesai' ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEF9C3] text-amber-800'}">${r.status}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportHistoryCSV() {
+      const records = getCustomerHistoryList();
+      const headers = ['No', 'Tanggal', 'Pelanggan', 'Energi (kWh)', 'Biaya (Rp)', 'Status'];
+      const rows = records.map(r => [r.no, r.date, r.customer, `"${r.energy}"`, `"${r.cost}"`, r.status]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Riwayat_Penggunaan_${currentUser ? currentUser.id : 'kWh-Ku'}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('File CSV riwayat penggunaan berhasil diunduh!');
+    }
+
+    // 8. KONTROL RELAY LOGIC
+    function setRelayMode(mode) {
+      relayMode = mode;
+      const btnAuto = document.getElementById('btnModeAuto');
+      const btnManual = document.getElementById('btnModeManual');
+
+      if (mode === 'AUTO') {
+        btnAuto.className = 'flex-1 py-2 px-4 rounded-lg text-xs font-extrabold bg-[#2596B8] text-white flex items-center justify-center gap-1.5 transition';
+        btnManual.className = 'flex-1 py-2 px-4 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+      } else {
+        btnManual.className = 'flex-1 py-2 px-4 rounded-lg text-xs font-extrabold bg-[#2596B8] text-white flex items-center justify-center gap-1.5 transition';
+        btnAuto.className = 'flex-1 py-2 px-4 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+      }
+
+      document.getElementById('sysRelayMode').textContent = mode;
+      lucide.createIcons();
+    }
+
+    function toggleRelayState() {
+      if (relayMode === 'AUTO') {
+        setRelayMode('MANUAL');
+      }
+      relayState = !relayState;
+
+      const topBadge = document.getElementById('relayTopBadge');
+      const bigBtn = document.getElementById('bigPowerBtn');
+      const bigBtnText = document.getElementById('bigPowerBtnText');
+      const sysState = document.getElementById('sysRelayState');
+      const sysDot = document.getElementById('sysRelayDot');
+      const sysReason = document.getElementById('sysRelayReason');
+
+      if (relayState) {
+        topBadge.textContent = 'ON';
+        topBadge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#16A34A] text-white';
+        bigBtn.classList.remove('power-btn-off', 'text-slate-500');
+        bigBtn.classList.add('power-btn-on', 'text-slate-900');
+        bigBtnText.textContent = 'ON';
+        sysState.textContent = 'ON';
+        sysState.className = 'font-extrabold text-[#16A34A]';
+        sysDot.className = 'w-2 h-2 rounded-full bg-[#16A34A]';
+        sysReason.textContent = 'Diaktifkan manual via web';
+      } else {
+        topBadge.textContent = 'OFF';
+        topBadge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-slate-400 text-white';
+        bigBtn.classList.remove('power-btn-on', 'text-slate-900');
+        bigBtn.classList.add('power-btn-off', 'text-slate-500');
+        bigBtnText.textContent = 'OFF';
+        sysState.textContent = 'OFF';
+        sysState.className = 'font-extrabold text-slate-500';
+        sysDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        sysReason.textContent = 'Dimatikan manual via web';
+      }
+
+      const nowStr = getFormattedTimestamp().slice(0, 18);
+      document.getElementById('sysRelayUpdated').textContent = getFormattedTimestamp();
+
+      const logBody = document.getElementById('relayEventLogBody');
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td class="py-2.5 text-slate-600">${nowStr}</td>
+        <td class="py-2.5 font-bold text-slate-800">Relay ${relayState ? 'ON' : 'OFF'}</td>
+        <td class="py-2.5 text-slate-600">Manual Web (${currentUser ? currentUser.id : 'User'})</td>
+        <td class="py-2.5 text-right"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${relayState ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${relayState ? 'Aktif' : 'Nonaktif'}</span></td>
+      `;
+      logBody.insertBefore(newRow, logBody.firstChild);
+      showToast(`Relay CH1 berhasil diubah ke ${relayState ? 'ON' : 'OFF'}`);
+    }
+
+    // 9. PENGATURAN ALARM LOGIC
+    function renderAlarmTable() {
+      const tbody = document.getElementById('alarmTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = alarmSettings.map((item, idx) => `
+        <tr class="hover:bg-[#F8FCFD] transition">
+          <td class="py-3.5 font-bold text-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-[#FEF9C3] text-[#CA8A04] flex items-center justify-center">
+                <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+              </div>
+              <span>${item.name}</span>
+            </div>
+          </td>
+          <td class="py-3.5 text-center">
+            <button onclick="toggleAlarmActive(${idx})" class="w-11 h-6 rounded-full transition-colors p-0.5 ${item.active ? 'bg-[#16A34A]' : 'bg-slate-300'} relative inline-flex items-center cursor-pointer">
+              <span class="w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform ${item.active ? 'translate-x-5' : 'translate-x-0'}"></span>
+            </button>
+          </td>
+          <td class="py-3.5 font-extrabold text-slate-900 tabular-nums">${item.threshold}</td>
+          <td class="py-3.5 text-center">
+            <button onclick="openEditAlarmModal(${idx})" class="p-2 rounded-lg text-slate-500 hover:bg-[#E0F2F7] hover:text-[#0E7490] transition" title="Edit Ambang Batas">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleAlarmActive(idx) {
+      alarmSettings[idx].active = !alarmSettings[idx].active;
+      renderAlarmTable();
+    }
+
+    function openEditAlarmModal(idx) {
+      const item = alarmSettings[idx];
+      openModal(`Edit Ambang Batas: ${item.name}`, `
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Nilai Ambang Batas</label>
+            <input id="editAlarmInput" type="text" value="${item.threshold}" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCECEF] bg-[#F8FCFD] text-sm font-bold text-slate-900 focus:outline-none focus:border-[#2596B8]" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
+            <button onclick="confirmEditAlarm(${idx})" class="px-4 py-2 rounded-xl bg-[#2596B8] text-white text-xs font-bold">Terapkan</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmEditAlarm(idx) {
+      const val = document.getElementById('editAlarmInput').value.trim();
+      if (val) {
+        alarmSettings[idx].threshold = val;
+        renderAlarmTable();
+        closeModal();
+        showToast(`Ambang batas ${alarmSettings[idx].name} diperbarui.`);
+      }
+    }
+
+    function saveAlarmSettings() {
+      showToast('Konfigurasi ambang batas alarm berhasil disimpan!');
+    }
+
+    function resetAlarmSettings() {
+      alarmSettings = JSON.parse(JSON.stringify(defaultAlarms));
+      renderAlarmTable();
+      showToast('Pengaturan alarm dikembalikan ke nilai default.');
+    }
+
+    // 10. PENGAJUAN PENAMBAHAN DAYA
+    function submitPowerUpgrade(e) {
+      e.preventDefault();
+      const target = document.getElementById('upgradeTargetPower').value;
+      const reason = document.getElementById('upgradeReasonInput').value.trim();
+      const custName = currentUser ? currentUser.name : 'Denis Rohmansyah';
+      const custId = currentUser ? currentUser.id : 'PLG-001';
+      const currentVA = currentUser ? currentUser.power : '900 VA';
+
+      powerUpgradeRequests.unshift({
+        reqId: `REQ-${101 + powerUpgradeRequests.length}`,
+        customerId: custId,
+        customerName: custName,
+        fromPower: currentVA,
+        toPower: target,
+        reason,
+        status: 'Menunggu'
+      });
+
+      document.getElementById('upgradeSentTime').textContent = getFormattedTimestamp().slice(0, 18);
+      document.getElementById('upgradeVerifyNote').textContent = `Pengajuan ${target} (${custName}) sedang ditinjau admin`;
+      showToast(`Permohonan tambah daya ke ${target} berhasil dikirim ke Admin!`);
+    }
+
+    // 11. MODALS, DROPDOWNS & TOASTS
+    function openHourlyDetailModal(timeLabel, energyVal, costVal) {
+      openModal(`Rincian Pemakaian (${timeLabel})`, `
+        <div class="space-y-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex justify-between">
+            <span class="text-slate-500">Total Konsumsi Energi</span>
+            <span class="font-extrabold text-slate-900">${energyVal} kWh</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex justify-between">
+            <span class="text-slate-500">Estimasi Biaya (Rp ${globalTariffPerKwh}/kWh)</span>
+            <span class="font-extrabold text-[#16A34A]">Rp ${costVal}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#F4FAFB] border border-[#DCECEF] flex justify-between">
+            <span class="text-slate-500">Tegangan / Faktor Daya</span>
+            <span class="font-bold text-slate-800">220,4 V • PF 0,98</span>
+          </div>
+          <div class="pt-2 flex justify-end">
+            <button onclick="closeModal(); navigateTo('riwayat');" class="px-4 py-2 rounded-xl bg-[#2596B8] text-white font-bold">Lihat Riwayat Lengkap</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const modal = document.getElementById('appModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('appModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleNotifDropdown() {
+      document.getElementById('notifDropdown').classList.toggle('hidden');
+      document.getElementById('profileDropdown').classList.add('hidden');
+    }
+
+    function toggleProfileDropdown() {
+      document.getElementById('profileDropdown').classList.toggle('hidden');
+      document.getElementById('notifDropdown').classList.add('hidden');
+    }
+
+    function clearNotifications() {
+      document.getElementById('notifBadge').classList.add('hidden');
+      document.getElementById('notifDropdown').classList.add('hidden');
+      showToast('Semua notifikasi telah ditandai dibaca.');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-[#0C4A59] text-white px-4 py-3 rounded-xl shadow-lg border border-teal-600/40 text-xs font-semibold animate-[fadeSlideIn_0.2s_ease-out]';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#FACC15]"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // 12. REAL-TIME TELEMETRY SIMULATION & CLOCK
+    let simSeconds = 12;
+    let simMinutes = 16;
+
+    function getFormattedTimestamp() {
+      const s = String(simSeconds).padStart(2, '0');
+      const m = String(simMinutes).padStart(2, '0');
+      return `26 Nov 2026, 16:${m}:${s}`;
+    }
+
+    function toggleLiveSim() {
+      liveSimEnabled = !liveSimEnabled;
+      const dot = document.getElementById('liveSimDot');
+      const txt = document.getElementById('liveSimText');
+      if (liveSimEnabled) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-cyan-500', 'animate-ping');
+        txt.textContent = 'Live Sensor';
+        showToast('Simulasi sensor real-time aktif.');
+      } else {
+        dot.classList.remove('bg-cyan-500', 'animate-ping');
+        dot.classList.add('bg-slate-400');
+        txt.textContent = 'Sensor Dijeda';
+        showToast('Simulasi sensor dijeda.');
+      }
+    }
+
+    function startTelemetryLoop() {
+      setInterval(() => {
+        if (!liveSimEnabled) return;
+
+        simSeconds++;
+        if (simSeconds >= 60) {
+          simSeconds = 0;
+          simMinutes = (simMinutes + 1) % 60;
+        }
+        const ts = getFormattedTimestamp();
+        const tsDash = document.getElementById('liveTimestampDash');
+        const tsTech = document.getElementById('liveTimestampTech');
+        if (tsDash) tsDash.textContent = ts;
+        if (tsTech) tsTech.textContent = ts;
+
+        if (!currentUser || currentUser.role !== 'customer') return;
+
+        const baseWatt = currentUser.currentWatt || 128.6;
+        const v = (220.4 + (Math.random() - 0.5) * 0.6).toFixed(1);
+        const wNum = relayState ? (baseWatt + (Math.random() - 0.5) * 3.5) : 0.0;
+        const aNum = relayState ? (wNum / parseFloat(v)) : 0.0;
+        const temp = (29.4 + (Math.random() - 0.5) * 0.2).toFixed(1);
+
+        const vStr = `${v.replace('.', ',')} V`;
+        const aStr = `${aNum.toFixed(3).replace('.', ',')} A`;
+        const wStr = `${wNum.toFixed(1).replace('.', ',')} W`;
+        const tStr = `${temp.replace('.', ',')} °C`;
+
+        document.getElementById('kpiDaya').textContent = wStr;
+        document.getElementById('pzemVoltage').textContent = vStr;
+        document.getElementById('pzemCurrent').textContent = aStr;
+        document.getElementById('pzemPower').textContent = wStr;
+        document.getElementById('dhtTemp').textContent = tStr;
+
+        document.getElementById('techVoltage').textContent = vStr;
+        document.getElementById('techCurrent').textContent = aStr;
+        document.getElementById('techPower').textContent = wStr;
+        document.getElementById('techTemp').textContent = tStr;
+      }, 2200);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notifDropdown') && !e.target.closest('button[onclick="toggleNotifDropdown()"]')) {
+        document.getElementById('notifDropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#profileDropdown') && !e.target.closest('button[onclick="toggleProfileDropdown()"]')) {
+        document.getElementById('profileDropdown')?.classList.add('hidden');
+      }
+    });
+
+    // INITIALIZE ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initCharts();
+      renderCalendar();
+      filterHistoryTable();
+      renderAlarmTable();
+      startTelemetryLoop();
+    });
+  </script>
 </body>
 </html>
