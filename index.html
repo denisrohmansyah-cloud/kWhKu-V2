@@ -3195,6 +3195,7 @@
     var latest = customer.latest || {};
     var user = buildCurrentUser(customer);
     window.currentUser = user;
+    try { currentUser = user; } catch (ignore) {}
     if (typeof globalTariffPerKwh !== 'undefined') globalTariffPerKwh = n(customer.tariffRpPerKwh);
     setText('custAvatarInitials', user.initials);
     setText('custHeaderName', user.name);
@@ -3351,16 +3352,10 @@
     var rows = (liveDashboard && liveDashboard.readings || []).slice(0, 30).reverse();
     var labels = rows.map(function (r) { return new Date(r.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); });
     var data = rows.map(function (r) { return n(r.powerW); });
-    if (window.dashboardChart) {
-      window.dashboardChart.data.labels = labels;
-      window.dashboardChart.data.datasets[0].data = data;
-      window.dashboardChart.update();
-    }
-    if (window.techPowerChart) {
-      window.techPowerChart.data.labels = labels;
-      window.techPowerChart.data.datasets[0].data = data;
-      window.techPowerChart.update();
-    }
+    var dc = typeof dashboardChart !== 'undefined' ? dashboardChart : window.dashboardChart;
+    var tc = typeof techPowerChart !== 'undefined' ? techPowerChart : window.techPowerChart;
+    if (dc) { dc.data.labels = labels; dc.data.datasets[0].data = data; dc.update(); }
+    if (tc) { tc.data.labels = labels; tc.data.datasets[0].data = data; tc.update(); }
   }
 
   function applyLiveData() {
@@ -3382,6 +3377,9 @@
     ]).then(function (result) {
       if (!result[0] || !result[0].ok) throw new Error((result[0] && result[0].message) || 'Gagal memuat dashboard.');
       liveDashboard = result[0];
+      if (String(liveSession.role).toUpperCase() === 'ADMIN' && typeof accountsDatabase !== 'undefined') {
+        accountsDatabase = (liveDashboard.customers || []).map(function (c) { return { id:c.customerId, password:'', role:'customer', name:c.name, initials:String(c.name || 'U').split(/\\s+/).map(function (x) { return x[0] || ''; }).join('').slice(0,2).toUpperCase(), category:String(c.mode || 'PASCABAYAR'), power:num(c.powerVa,0) + ' VA', deviceId:c.meterId, ip:'—', status:c.online ? 'Aktif' : 'Offline', monthlyKwh:n(c.energyMonthKwh), currentWatt:n(c.latest && c.latest.powerW), totalKwh:n(c.latest && c.latest.energyKwh), loadDesc:c.online ? 'Beban aktif dari sensor ESP32' : 'Perangkat offline' }; });
+      }
       liveMonitoring = result[1] && result[1].ok ? result[1] : { temperatures: [] };
       liveRelay = result[2] && result[2].ok ? result[2] : { rows: [] };
       applyLiveData();
