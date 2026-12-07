@@ -3100,5 +3100,408 @@
       startTelemetryLoop();
     });
   </script>
+
+<script>
+(function () {
+  var CFG = window.KWHKU_CONFIG || {};
+  var liveSession = null;
+  var liveDashboard = null;
+  var liveMonitoring = null;
+  var liveRelay = null;
+  var liveRefreshTimer = null;
+  var originalEnterCustomer = window.enterCustomerDashboard;
+  var originalEnterAdmin = window.enterAdminDashboard;
+  var originalLogout = window.logoutUser;
+  var originalHistory = window.getCustomerHistoryList;
+  var originalCalendar = window.renderCalendar;
+  var originalToggleRelay = window.toggleRelayState;
+  var originalSetRelayMode = window.setRelayMode;
+
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (!CFG.API_URL) return Promise.reject(new Error('API_URL belum dikonfigurasi.'));
+    return fetch(CFG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) { return r.json(); });
+  }
+
+  function n(value, fallback) {
+    var x = Number(value);
+    return Number.isFinite(x) ? x : (fallback || 0);
+  }
+
+  function id(name) { return document.getElementById(name); }
+
+  function setText(name, value) {
+    var el = id(name);
+    if (el) el.textContent = value;
+  }
+
+  function num(value, digits) {
+    return n(value).toLocaleString('id-ID', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function rupiah(value) {
+    return 'Rp ' + Math.round(n(value)).toLocaleString('id-ID');
+  }
+
+  function dateLabel(value) {
+    var d = new Date(value);
+    return Number.isFinite(d.getTime()) ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  }
+
+  function timeLabel(value) {
+    var d = new Date(value);
+    return Number.isFinite(d.getTime()) ? d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' }) : '—';
+  }
+
+  function currentCustomer() {
+    if (!liveDashboard || !liveDashboard.customers) return null;
+    var customerId = liveSession && liveSession.customerId;
+    return liveDashboard.customers.find(function (c) { return String(c.customerId) === String(customerId); }) || liveDashboard.customers[0] || null;
+  }
+
+  function buildCurrentUser(customer) {
+    if (!customer) return null;
+    var latest = customer.latest || {};
+    var category = String(customer.mode || '').toUpperCase() === 'PRABAYAR' ? 'Prabayar' : 'Pascabayar';
+    var power = num(customer.powerVa, 0) + ' VA';
+    return {
+      id: customer.customerId,
+      name: customer.name,
+      initials: String(customer.name || 'U').split(/\s+/).map(function (x) { return x[0] || ''; }).join('').slice(0, 2).toUpperCase(),
+      category: category,
+      power: power,
+      password: '',
+      status: customer.online ? 'Aktif' : 'Offline',
+      monthlyKwh: n(customer.energyMonthKwh),
+      currentWatt: n(latest.powerW),
+      loadDesc: customer.online ? 'Beban aktif dari pembacaan ESP32' : 'Perangkat belum mengirim data terbaru',
+      deviceId: customer.meterId || '—',
+      ip: '—',
+      totalKwh: n(latest.energyKwh),
+      tariff: n(customer.tariffRpPerKwh)
+    };
+  }
+
+  function applyCustomerValues() {
+    var customer = currentCustomer();
+    if (!customer) return;
+    var latest = customer.latest || {};
+    var user = buildCurrentUser(customer);
+    window.currentUser = user;
+    try { currentUser = user; } catch (ignore) {}
+    if (typeof globalTariffPerKwh !== 'undefined') globalTariffPerKwh = n(customer.tariffRpPerKwh);
+    setText('custAvatarInitials', user.initials);
+    setText('custHeaderName', user.name);
+    setText('custHeaderMeta', user.category + ' • ' + user.power);
+    setText('custDropdownName', user.name);
+    setText('custDropdownId', 'ID: ' + user.id + ' • ' + user.category);
+    setText('custBannerBadge', 'ID: ' + user.id + ' • Kategori: ' + user.category);
+    setText('custBannerPowerBadge', 'Kapasitas ' + user.power);
+    setText('custWelcomeHeadline', 'Selamat datang kembali, ' + String(user.name).split(' ')[0] + '!');
+    setText('kpiBiaya', rupiah(customer.costMonthRp));
+    setText('kpiEnergi', num(customer.energyMonthKwh, 3) + ' kWh');
+    setText('kpiDaya', num(latest.powerW, 1) + ' W');
+    setText('kpiDayaSub', customer.online ? 'Beban aktif dari sensor ESP32' : 'Menunggu pembacaan terbaru');
+    setText('kpiEstimasi', customer.mode === 'PRABAYAR' && customer.estimatedDaysLeft !== null ? num(customer.estimatedDaysLeft, 1) + ' hari' : rupiah(customer.costMonthRp));
+    setText('kpiTariffText', rupiah(customer.tariffRpPerKwh) + ' / kWh');
+    setText('custDeviceNodeId', customer.meterId || '—');
+    setText('custDeviceIp', '—');
+    setText('techDeviceNodeId', customer.meterId || '—');
+    setText('notifDeviceTitle', 'Perangkat ' + (customer.meterId || 'ESP32') + (customer.online ? ' Terhubung' : ' Offline'));
+    setText('pzemVoltage', num(latest.voltageV, 1) + ' V');
+    setText('pzemCurrent', num(latest.currentA, 3) + ' A');
+    setText('pzemPower', num(latest.powerW, 1) + ' W');
+    setText('pzemTotalEnergy', num(latest.energyKwh, 3) + ' kWh');
+    setText('pzemPf', num(latest.powerFactor, 2));
+    setText('pzemFreq', num(latest.frequencyHz, 1) + ' Hz');
+    setText('techVoltage', num(latest.voltageV, 1) + ' V');
+    setText('techCurrent', num(latest.currentA, 3) + ' A');
+    setText('techPower', num(latest.powerW, 1) + ' W');
+    setText('techTotalEnergy', num(latest.energyKwh, 3) + ' kWh');
+    setText('techTemp', liveLatestTemperature() + ' °C');
+    setText('techHum', liveLatestHumidity() + ' %');
+    setText('dhtTemp', liveLatestTemperature() + ' °C');
+    setText('dhtHum', liveLatestHumidity() + ' %');
+    setText('liveTimestampDash', timeLabel(latest.timestamp || liveDashboard.serverTime));
+    setText('liveTimestampTech', timeLabel(latest.timestamp || liveDashboard.serverTime));
+    setText('upgradeCustomerInput', user.name + ' (' + user.id + ')');
+    setText('upgradeCurrentPowerInput', user.power);
+    if (id('upgradeCustomerInput')) id('upgradeCustomerInput').value = user.name + ' (' + user.id + ')';
+    if (id('upgradeCurrentPowerInput')) id('upgradeCurrentPowerInput').value = user.power;
+    setText('recapTotalEnergy', num(customer.energyMonthKwh, 3) + ' kWh');
+    setText('recapTotalCost', rupiah(customer.costMonthRp));
+    setText('recapDailyAvg', num(dailyRows().reduce(function (s, r) { return s + n(r.kwh); }, 0) / Math.max(1, dailyRows().length), 3) + ' kWh');
+    applyRelayValues();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  function liveLatestTemperature() {
+    var rows = liveMonitoring && liveMonitoring.temperatures || [];
+    var customer = currentCustomer();
+    var row = rows.find(function (x) { return !customer || String(x.customerId) === String(customer.customerId); });
+    return row ? num(row.temperatureC, 1) : '—';
+  }
+
+  function liveLatestHumidity() {
+    var rows = liveMonitoring && liveMonitoring.temperatures || [];
+    var customer = currentCustomer();
+    var row = rows.find(function (x) { return !customer || String(x.customerId) === String(customer.customerId); });
+    return row ? num(row.humidityPct, 1) : '—';
+  }
+
+  function dailyRows() {
+    var customer = currentCustomer();
+    var rows = liveDashboard && liveDashboard.daily || [];
+    return rows.filter(function (r) { return !customer || String(r.customerId) === String(customer.customerId); }).sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date));
+    });
+  }
+
+  window.getCustomerHistoryList = function () {
+    return dailyRows().map(function (r, i) {
+      return {
+        no: i + 1,
+        date: dateLabel(r.date),
+        customer: currentCustomer() ? currentCustomer().name : '—',
+        energy: num(r.kwh, 3),
+        cost: Math.round(n(r.costRp)).toLocaleString('id-ID'),
+        status: i === 0 ? 'Berjalan' : 'Selesai'
+      };
+    });
+  };
+
+  window.filterHistoryTable = function () {
+    var query = (id('historySearchInput') && id('historySearchInput').value || '').toLowerCase();
+    var status = id('historyStatusFilter') && id('historyStatusFilter').value || 'all';
+    var body = id('historyTableBody');
+    if (!body) return;
+    var rows = window.getCustomerHistoryList().filter(function (r) {
+      return (!query || (r.date + ' ' + r.customer).toLowerCase().indexOf(query) >= 0) && (status === 'all' || r.status === status);
+    });
+    body.innerHTML = rows.map(function (r) {
+      return '<tr class="hover:bg-[#F4FAFB] transition"><td class="py-3 font-semibold text-slate-500">' + r.no + '</td><td class="py-3 font-semibold text-slate-800">' + r.date + '</td><td class="py-3 font-medium text-slate-700">' + r.customer + '</td><td class="py-3 font-extrabold text-slate-900 text-right">' + r.energy + '</td><td class="py-3 font-bold text-slate-800 text-right">' + r.cost + '</td><td class="py-3 text-center"><span class="px-3 py-1 rounded-full text-[11px] font-bold ' + (r.status === 'Selesai' ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEF9C3] text-amber-800') + '">' + r.status + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data dari database.</td></tr>';
+  };
+
+  window.renderCalendar = function () {
+    var grid = id('calendarGrid');
+    if (!grid) return;
+    var rows = dailyRows();
+    var byDate = {};
+    rows.forEach(function (r) { byDate[String(r.date)] = r; });
+    var year = typeof calendarYear !== 'undefined' ? calendarYear : new Date().getFullYear();
+    var month = typeof calendarMonthIndex !== 'undefined' ? calendarMonthIndex : new Date().getMonth();
+    if (rows.length) {
+      var latest = new Date(rows[0].date + 'T00:00:00');
+      if (Number.isFinite(latest.getTime())) { year = latest.getFullYear(); month = latest.getMonth(); }
+    }
+    var title = id('calendarMonthTitle');
+    if (title) title.textContent = (typeof monthNamesID !== 'undefined' ? monthNamesID[month] : '') + ' ' + year;
+    var first = new Date(year, month, 1);
+    var offset = first.getDay() === 0 ? 6 : first.getDay() - 1;
+    var days = new Date(year, month + 1, 0).getDate();
+    var html = '';
+    for (var i = 0; i < offset; i++) html += '<div class="h-12 sm:h-14"></div>';
+    for (var d = 1; d <= days; d++) {
+      var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var row = byDate[key];
+      var selected = typeof selectedCalendarDay !== 'undefined' && selectedCalendarDay === d;
+      html += '<button onclick="selectCalendarDate(' + d + ')" class="h-12 sm:h-14 rounded-xl ' + (selected ? 'bg-[#DDF3F8] border-2 border-[#2596B8] text-[#0C4A59]' : 'bg-[#F8FCFD] border border-[#E5F1F4] text-slate-800') + ' flex flex-col items-center justify-center transition"><span class="text-xs sm:text-sm font-extrabold">' + d + '</span><span class="text-[10px] font-semibold text-[#2596B8]">' + (row ? num(row.kwh, 2) : '—') + '</span></button>';
+    }
+    grid.innerHTML = html;
+    var selectedKey = year + '-' + String(month + 1).padStart(2, '0') + '-' + String((typeof selectedCalendarDay !== 'undefined' ? selectedCalendarDay : 1)).padStart(2, '0');
+    var selected = byDate[selectedKey] || rows[0];
+    if (selected) {
+      setText('selectedDateLabel', dateLabel(selected.date));
+      setText('calDetailEnergy', num(selected.kwh, 3) + ' kWh');
+      setText('calDetailCost', rupiah(selected.costRp));
+      setText('calDetailPower', num((n(selected.kwh) * 1000) / 24, 1) + ' W');
+    }
+  };
+
+  function applyRelayValues() {
+    var row = liveRelay && liveRelay.rows && liveRelay.rows[0];
+    if (!row) return;
+    var state = String(row.outputState || row.desiredState || 'UNKNOWN').toUpperCase();
+    var on = state === 'ON';
+    setText('relayTopBadge', state);
+    setText('bigPowerBtnText', state);
+    setText('sysRelayMode', row.mode || '—');
+    setText('sysRelayState', state);
+    setText('sysRelayReason', row.reason || row.decisionReason || 'Menunggu laporan perangkat');
+    setText('sysRelayUpdated', timeLabel(row.reportedAt || row.updatedAt));
+    var badge = id('relayTopBadge');
+    if (badge) badge.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold ' + (on ? 'bg-[#16A34A] text-white' : 'bg-slate-400 text-white');
+    var button = id('bigPowerBtn');
+    if (button) {
+      button.classList.remove('power-btn-on', 'power-btn-off', 'text-slate-500', 'text-slate-900');
+      button.classList.add(on ? 'power-btn-on' : 'power-btn-off', on ? 'text-slate-900' : 'text-slate-500');
+    }
+    var dot = id('sysRelayDot');
+    if (dot) dot.className = 'w-2 h-2 rounded-full ' + (on ? 'bg-[#16A34A]' : 'bg-slate-400');
+  }
+
+  function renderLiveCharts() {
+    var rows = (liveDashboard && liveDashboard.readings || []).slice(0, 30).reverse();
+    var labels = rows.map(function (r) { return new Date(r.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); });
+    var data = rows.map(function (r) { return n(r.powerW); });
+    var dc = typeof dashboardChart !== 'undefined' ? dashboardChart : window.dashboardChart;
+    var tc = typeof techPowerChart !== 'undefined' ? techPowerChart : window.techPowerChart;
+    if (dc) { dc.data.labels = labels; dc.data.datasets[0].data = data; dc.update(); }
+    if (tc) { tc.data.labels = labels; tc.data.datasets[0].data = data; tc.update(); }
+  }
+
+  function applyLiveData() {
+    if (!liveDashboard) return;
+    if (liveSession && String(liveSession.role).toUpperCase() === 'PELANGGAN') {
+      applyCustomerValues();
+      window.filterHistoryTable();
+      window.renderCalendar();
+      renderLiveCharts();
+    }
+  }
+
+  function refreshLive() {
+    if (!liveSession) return Promise.resolve();
+    return Promise.all([
+      api('getDashboard', liveSession),
+      api('getMonitoring', liveSession, 100),
+      api('getRelayStatus', liveSession, liveSession.customerId || '')
+    ]).then(function (result) {
+      if (!result[0] || !result[0].ok) throw new Error((result[0] && result[0].message) || 'Gagal memuat dashboard.');
+      liveDashboard = result[0];
+      if (String(liveSession.role).toUpperCase() === 'ADMIN' && typeof accountsDatabase !== 'undefined') {
+        accountsDatabase = (liveDashboard.customers || []).map(function (c) { return { id:c.customerId, password:'', role:'customer', name:c.name, initials:String(c.name || 'U').split(/\\s+/).map(function (x) { return x[0] || ''; }).join('').slice(0,2).toUpperCase(), category:String(c.mode || 'PASCABAYAR'), power:num(c.powerVa,0) + ' VA', deviceId:c.meterId, ip:'—', status:c.online ? 'Aktif' : 'Offline', monthlyKwh:n(c.energyMonthKwh), currentWatt:n(c.latest && c.latest.powerW), totalKwh:n(c.latest && c.latest.energyKwh), loadDesc:c.online ? 'Beban aktif dari sensor ESP32' : 'Perangkat offline' }; });
+      }
+      liveMonitoring = result[1] && result[1].ok ? result[1] : { temperatures: [] };
+      liveRelay = result[2] && result[2].ok ? result[2] : { rows: [] };
+      applyLiveData();
+      return liveDashboard;
+    }).catch(function (err) {
+      if (id('liveTimestampDash')) id('liveTimestampDash').textContent = 'Gagal memperbarui: ' + err.message;
+      throw err;
+    });
+  }
+
+  window.handleLoginSubmit = function (e) {
+    e.preventDefault();
+    var inputId = id('loginCustomerId').value.trim().toUpperCase();
+    var inputPass = id('loginPassword').value;
+    var btn = id('loginSubmitBtn');
+    var text = id('loginBtnText');
+    if (btn) btn.disabled = true;
+    if (text) text.textContent = 'Menghubungkan ke database...';
+    api('login', inputId, inputPass).then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.message) || 'Login gagal.');
+      liveSession = res;
+      liveDashboard = null;
+      window.currentUser = { id: res.customerId, name: res.name, role: String(res.role).toLowerCase() };
+      try { localStorage.setItem('kwhku_session', JSON.stringify(res)); } catch (ignore) {}
+      return refreshLive().then(function () {
+        var customer = currentCustomer();
+        if (String(res.role).toUpperCase() === 'ADMIN') {
+          if (originalEnterAdmin) originalEnterAdmin(res);
+        } else if (customer) {
+          window.currentUser = buildCurrentUser(customer);
+          if (originalEnterCustomer) originalEnterCustomer(window.currentUser);
+          applyLiveData();
+        } else {
+          throw new Error('Data pelanggan tidak ditemukan.');
+        }
+      });
+    }).catch(function (err) {
+      showLoginError(err.message || 'Tidak dapat terhubung ke database.');
+    }).finally(function () {
+      if (btn) btn.disabled = false;
+      if (text) text.textContent = 'Masuk Sekarang';
+    });
+  };
+
+  window.logoutUser = function () {
+    liveSession = null;
+    liveDashboard = null;
+    liveMonitoring = null;
+    liveRelay = null;
+    if (liveRefreshTimer) clearInterval(liveRefreshTimer);
+    try { localStorage.removeItem('kwhku_session'); } catch (ignore) {}
+    if (originalLogout) originalLogout();
+  };
+
+  window.toggleRelayState = function () {
+    var row = liveRelay && liveRelay.rows && liveRelay.rows[0];
+    if (!liveSession || !row) return showToast('Status relay belum tersedia.');
+    var next = String(row.outputState || row.desiredState || 'OFF').toUpperCase() === 'ON' ? 'OFF' : 'ON';
+    showToast('Mengirim perintah relay ' + next + '...');
+    api('setRelayCommand', liveSession, 'MANUAL', next, liveSession.customerId || '').then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.message) || 'Perintah relay ditolak.');
+      return refreshLive();
+    }).then(function () {
+      showToast('Perintah relay ' + next + ' berhasil dikirim.');
+    }).catch(function (err) { showToast('Relay gagal: ' + err.message); });
+  };
+
+  window.setRelayMode = function (mode) {
+    var row = liveRelay && liveRelay.rows && liveRelay.rows[0];
+    var payload = {
+      enabled: true,
+      mode: mode,
+      autoRecover: true,
+      recoverStableSeconds: 60,
+      alarmVoltageMinEnabled: true,
+      alarmVoltageMaxEnabled: true,
+      alarmCurrentMaxEnabled: true,
+      alarmPowerMaxEnabled: true,
+      alarmFrequencyMinEnabled: true,
+      alarmFrequencyMaxEnabled: true,
+      alarmPowerFactorMinEnabled: true,
+      alarmTemperatureMaxEnabled: true,
+      alarmHumidityMinEnabled: true,
+      alarmHumidityMaxEnabled: true
+    };
+    if (row && row.relayConfig) {
+      payload = Object.assign(payload, row.relayConfig);
+      payload.mode = mode;
+    }
+    if (!liveSession) return;
+    api('saveRelayConfig', liveSession, payload, liveSession.customerId || '').then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.message) || 'Konfigurasi relay ditolak.');
+      return refreshLive();
+    }).then(function () { showToast('Mode relay ' + mode + ' tersimpan.'); }).catch(function (err) { showToast('Mode relay gagal: ' + err.message); });
+  };
+
+  function bootstrap() {
+    if (!CFG.API_URL) return;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem('kwhku_session') || 'null'); } catch (ignore) {}
+    if (!raw || !raw.token) return;
+    liveSession = raw;
+    refreshLive().then(function () {
+      var customer = currentCustomer();
+      if (String(raw.role).toUpperCase() === 'PELANGGAN' && customer && originalEnterCustomer) {
+        window.currentUser = buildCurrentUser(customer);
+        originalEnterCustomer(window.currentUser);
+        applyLiveData();
+      }
+    }).catch(function () {
+      try { localStorage.removeItem('kwhku_session'); } catch (ignore) {}
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    if (typeof liveSimEnabled !== 'undefined') liveSimEnabled = false;
+    bootstrap();
+    setInterval(function () {
+      if (liveSession) refreshLive().catch(function () {});
+    }, Number(CFG.REFRESH_MS || 15000));
+  });
+}());
+</script>
 </body>
 </html>
