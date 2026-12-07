@@ -1,3 +1,2 @@
-// Isi API_URL dengan URL Web App Apps Script (…/exec) untuk memakai data Google Sheets.
-// Biarkan kosong ('') untuk MODE DEMO (data contoh, tanpa backend).
-window.KWHKU_CONFIG={API_URL:'https://script.google.com/macros/s/AKfycbxIegsiM_A3M4EtqOHTnHDCPv8pI4GR36mihZWrn5VL0qJaEr_94VPySe-LPxZzHgCzig/exec',REFRESH_MS:30000};
+// URL REST API FastAPI. Untuk produksi, set window.KWHKU_API_URL sebelum config.js dimuat.
+window.KWHKU_CONFIG={API_URL:window.KWHKU_API_URL||'http://localhost:8000/api/v1',REFRESH_MS:30000};
